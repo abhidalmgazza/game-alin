@@ -1,0 +1,189 @@
+# Log Percakapan & Rancangan Konsep Tugas Besar Aljabar Linear
+
+- **Tanggal:** 12 Desember 2026
+- **Mata Kuliah:** Aljabar Linear Praktikum (`25TI2103`)
+- **Tema Game:** *God of War* (Norse Mythology, 2D Sprite bergaya GBA `240x160`)
+- **Stack Dasar Starter:** Rust + WebAssembly (WASM), HTML5 Canvas, Axum (Rust Backend), SQLite (Argon2id Auth)
+
+---
+
+## 1. Ringkasan Temuan dari Kode Starter (Workspace)
+
+Di dalam folder proyek terdapat tiga starter yang harus digabungkan menjadi satu game utuh:
+
+1. **Starter 1 (`25ti2103-alin-main/`) - Bab 3: Ruang Vektor Euclidean**
+   - File inti: `game_wasm/src/linalg.rs` dan `game_wasm/src/lib.rs`.
+   - Materi & fitur: `dot`, `norm`, `normalize`, `project_onto`, `slide_along_wall`, `trainer_can_see`. Mencakup lantai es (momentum & interpolasi kecepatan), zona angin/arus (vektor dorong konstan), seluncur sejajar dinding (proyeksi ortogonal), serta NPC patroli dengan kerucut pandang (FOV).
+   - Rendering: Menggambar piksel langsung di *framebuffer* RGBA `240x160` di sisi Rust/WASM.
+
+2. **Starter 2 (`starter2/`) - Bab 4: Basis & Koordinat di $\mathbb{R}^2$**
+   - File inti: `game_wasm/src/basis.rs`, `game_wasm/src/vector_items.rs`, `game_wasm/src/tower.rs`.
+   - Materi & fitur: `determinant`, `spans_plane`, `coordinates_in_basis`. Pemain memungut item vektor di map lalu memilih dua vektor bebas linear ($\det \neq 0$) dan menghitung skalar $(c_1, c_2)$ agar kombinasi linear $c_1\mathbf{a} + c_2\mathbf{b} = \mathbf{t}$ membuka jembatan.
+   - Rendering & Sprite: Menggunakan kamera *scrolling* di *framebuffer* Rust/WASM dengan aset sprite mentah `.rgba` (`16x16` piksel untuk karakter/monster) melalui `include_bytes!`, ditambah pratinjau vektor di `public/vector-preview.js`.
+
+3. **Starter 3 (`starter3/`) - Bab 5: Rantai Markov (Sistem Dinamik)**
+   - File inti: `game_wasm/src/markov.rs`, `game_wasm/src/lib.rs`, `public/courtyard.js`, `migrations/03_weather_and_battle.sql`.
+   - Materi & fitur: `advance`, `stationary`, `sample`. Mencakup sistem cuaca 3-state berbasis matriks stokastik $3 \times 3$ dan duel *turn-based* dengan matriks transisi aksi musuh $2 \times 2$ (*Attack* vs *Guard*), fitur tebak peluang giliran berikutnya, serta mekanik menangkap (*Capture*) Slime liar ke dalam *party*.
+   - Catatan Arsitektur Penting: Berbeda dari Starter 1 dan 2, Starter 3 merender map overworld (`48x32` tile) dan sprite `.png` di sisi JavaScript Canvas (`public/courtyard.js`), sedangkan Rust/WASM khusus menjalankan mesin Markov cuaca dan duel. Penyeragaman arsitektur ini akan diputuskan pada tahap teknis berikutnya.
+
+---
+
+## 2. Riwayat Keputusan Konsep
+
+1. **Pemilihan Gaya Gameplay & Pertempuran -> Dipilih: Opsi A (Eksplorasi Real-Time + Duel Turn-Based Taktis)**
+   - *Opsi A (Dipilih):* Eksplorasi dan teka-teki vektor berjalan *real-time* di map, sedangkan pertarungan melawan musuh/Boss masuk ke layar duel *turn-based* berbasis prediksi Rantai Markov. Dipilih karena materi Bab 5 (matriks Markov) tampak jelas untuk penilaian dosen dan kebutuhan animasi sprite jauh lebih terkendali.
+   - *Opsi B (Ditolak):* *Full real-time hack-and-slash* langsung di map.
+2. **Adaptasi Mekanik Party/Capture Starter 3 -> Dipilih: Mekanik "Segel Runic" (Runic Seal / Summon)**
+   - Menggantikan konsep "Tangkap Slime" di Starter 3 menjadi **Segel Runic** agar selaras dengan tema *God of War* tanpa membuang logika kode & tabel SQLite dari Starter 3.
+   - Roster senjata awal (*Leviathan Axe*, *Blades of Chaos*), 3 Segel Runic (*Wrath of Draugr*, *Mist of Niflheim*, *Frost Giant's Endurance*), serta Boss Utama (*Valkyrie Queen*) **telah disetujui**.
+3. **Pemilihan Arsitektur Teknis Penyatuan Engine -> Dipilih: Pendekatan 1 (Simulasi Matematika Penuh di Rust/WASM + Rendering Sprite `.png` di JS Canvas)**
+   - Dipilih karena mempermudah pengelolaan aset sprite `.png` tanpa konversi biner `.rgba`, menjaga 100% uji unit Aljabar Linear (`cargo test`) tetap di Rust, dan meminimalkan konflik Git bagi tim 2 orang.
+   - Dokumen spesifikasi desain lengkap telah ditulis di `docs/superpowers/specs/2026-12-12-god-of-war-alin-design.md`.
+
+---
+
+## 3. Rancangan Konsep Utuh (Draft Opsi A)
+
+### A. Struktur Dunia & Mekanik Map (3 Zona Terhubung)
+1. **Zona 1 - Lembah Es Helheim (Fokus Bab 3):**
+   - Navigasi lantai es (momentum), hembusan angin badai (vektor gaya konstan), dan tebing batu (*wall-sliding* via proyeksi ortogonal).
+   - **Draugr Pengintai** berpatroli bolak-balik di antara dua titik dengan kerucut FOV (*dot product*). Bila Kratos terdeteksi (`!`), terpicu *Ambush Duel*.
+2. **Zona 2 - Jurang Bifrost (Fokus Bab 4):**
+   - Kratos mengumpulkan **Batu Rune Vektor** yang tersebar di Zona 1 dan Zona 2.
+   - Di Altar Bifrost, pemain memilih 2 Rune yang merentang $\mathbb{R}^2$ ($\det \neq 0$) dan memasukkan koefisien $(c_1, c_2)$ untuk menembakkan sinar Bifrost ke kristal seberang dan membuka jembatan.
+3. **Zona 3 - Pelataran Valhalla (Fokus Bab 5 & Klimaks):**
+   - Area pertarungan melawan musuh liar (untuk memperkaya koleksi **Segel Runic**) dan duel puncak melawan Boss utama.
+
+### B. Integrasi Cuaca Fimbulwinter (Bab 5 Lintas Mode)
+- Cuaca berganti antar 3 state (*Cerah Midgard*, *Kabut Niflheim*, *Badai Fimbulwinter*) menggunakan matriks transisi Markov $3 \times 3$.
+- Dampak ke gameplay: *Kabut* memperpendek jarak pandang FOV patroli Draugr di map, sedangkan *Badai* memberi bonus efek serangan es di dalam duel.
+
+### C. Mekanik Duel Turn-Based: "Foresight Mimir" & Segel Runic (Bab 5)
+- **Bisikan Mimir (Prediksi Markov):** Sebelum giliran musuh, Mimir memperlihatkan matriks transisi $P$ dan vektor peluang state musuh saat ini ($x_k$). Pemain menghitung peluang aksi *Serangan Berat* musuh pada giliran berikutnya ($x_{k+1} = P x_k$). Prediksi yang akurat memicu **Perfect Parry / Critical Strike** dan poin taktis.
+- **Aksi Kratos di Duel:**
+  1. `Serang` (menggunakan senjata / *Runic Stance* aktif)
+  2. `Perisai (Guard/Parry)` (meredam *damage* masuk)
+  3. `Segel Runic` (tersedia pada musuh non-Boss saat HP musuh $\le 50\%$, tersimpan permanen ke SQLite).
+
+### D. Daftar Kebutuhan Aset Sprite
+- **Overworld (`16x16` piksel):** Sprite Kratos (4 arah), Draugr patroli, musuh liar, Boss overworld, Batu Rune Vektor, Altar Bifrost, serta tileset (salju, es, angin, tebing batu, jembatan cahaya Bifrost).
+- **Layar Duel (`32x32` atau `48x48` piksel):** Sprite tempur Kratos, 2-3 tipe musuh/Boss, ikon *Segel Runic*/senjata, dan indikator cuaca.
+
+### E. Usulan Roster Senjata & Segel Runic (Adaptasi `SLIMES` & `ENCOUNTERS` Starter 3)
+Mengadaptasi struktur 5 anggota *party* dan 4 *encounter* di `starter3/game_wasm/src/lib.rs`:
+- **2 Kekuatan Awal Kratos (Starter IDs `0` & `4`):**
+  1. `Leviathan Axe` (HP `36`, Attack `10` - seimbang, mendapat bonus saat cuaca *Badai Fimbulwinter*).
+  2. `Blades of Chaos` (HP `42`, Attack `8` - tahan banting, efektif di cuaca *Cerah Midgard*).
+- **3 Musuh Liar yang Bisa Disegel menjadi *Segel Runic* (IDs `1..=3`, saat HP $\le 50\%$):**
+  1. `Draugr Prajurit` -> membuka *Runic Seal: Wrath of Draugr* (HP `28`, Attack `12`, matriks awal agresif `[0.75, 0.25]`).
+  2. `Nightmare / Wisp Niflheim` -> membuka *Runic Seal: Mist of Niflheim* (HP `40`, Attack `8`, matriks awal seimbang `[0.50, 0.50]`).
+  3. `Frost Troll / Revenant` -> membuka *Runic Seal: Frost Giant's Endurance* (HP `32`, Attack `11`, matriks awal defensif `[0.25, 0.75]`).
+- **Boss Utama (Encounter `0`, tidak bisa disegel, wajib dikalahkan):**
+  - `Thor / Valkyrie Queen` di Pelataran Valhalla (HP tinggi, mulai dengan *stance* menyerbu `[1.0, 0.0]`, menguji prediksi *Foresight Mimir*).
+  - *(Tambahan dari Bab 3)*: `Draugr Pengintai` di Lembah Es Helheim yang berpatroli dengan FOV; jika memergoki Kratos (`spotted_count` bertambah), memicu *Ambush Duel*.
+
+### F. Usulan Pembagian Peran Tim (2 Orang)
+- **Peran 1 - World, Vector & Puzzle Lead:**
+  - Menggarap map 3 zona, gerak & fisika es/angin/dinding + patroli FOV Draugr (Bab 3), sistem pungut Batu Rune & puzzle Altar Bifrost (Bab 4), serta tileset & sprite overworld `16x16`.
+- **Peran 2 - Combat, Markov & Backend/UI Lead:**
+  - Menggarap mesin duel *turn-based*, Rantai Markov musuh & cuaca (Bab 5), sistem **Segel Runic**, antarmuka HUD/Battle/Login, skema migrasi SQLite & endpoint Axum terpadu, serta sprite layar duel.
+
+---
+
+## 4. Temuan Skema SQLite Gabungan & Opsi Arsitektur Engine
+
+### A. Pemetaan Tabel SQLite dari Ketiga Starter (Siap Disatukan)
+Hasil pemeriksaan `migrations/` dan `server/src/main.rs` di ketiga starter menunjukkan seluruh progres dapat disatukan bersih ke satu `game.db`:
+1. `users`: `id`, `username`, `password_hash` (Argon2id).
+2. `player_saves`: `user_id`, `pos_x`, `pos_y`, `map_id` (zona aktif), `spotted_count` (Bab 3), `bridge_open` (Bab 4), `current_weather` (`0..=2`, Bab 5), `active_seal` (senjata/Segel Runic aktif), `updated_at`.
+3. `player_vectors` (dari Starter 2): menyimpan Batu Rune Vektor (`item_id`, `label`, `x`, `y`) yang sudah dipungut pemain.
+4. `player_runic_seals` (adaptasi `player_catches` Starter 3): menyimpan ID musuh (`1..=3`) yang sudah berhasil disegel Kratos.
+5. `battle_logs` (dari Starter 3): menyimpan riwayat tiap giliran duel (`battle_id`, `turn_no`, `encounter`, `action`, `enemy_action`, `player_hp`, `enemy_hp`, `outcome`) dengan constraint `UNIQUE (user_id, battle_id, turn_no)` anti-duplikat.
+
+### B. Dua Opsi Arsitektur Teknis Penyatuan Engine (Menunggu Keputusan)
+- **Pendekatan 1: Simulasi Matematika Penuh di Rust/WASM + Rendering Sprite `.png` di JS Canvas (Direkomendasikan)**
+  - Seluruh rumus & simulasi (`linalg.rs`, `basis.rs`, `markov.rs`, fisika es/angin/dinding, FOV patroli, state jembatan, duel) berjalan di Rust/WASM (`cargo test` 100% teruji di Rust).
+  - Penggambaran map `240x160`, kerucut FOV, dan sprite menggunakan HTML5 Canvas 2D + file `.png` langsung (seperti Starter 3), ditambah panel HTML untuk Altar Bifrost & Duel.
+  - *Plus:* Ganti/tambah sprite God of War cukup menaruh `.png` di `public/sprites/` tanpa konversi biner `.rgba` dan tanpa kompilasi ulang WASM; pembagian kerja 2 orang sangat minim konflik file.
+  - *Minus:* Perlu fungsi jembatan *snapshot* ringan dari Rust ke JS setiap *frame* untuk posisi Kratos, NPC patroli, dan arah FOV.
+- **Pendekatan 2: Framebuffer Piksel Rust `.rgba` untuk Overworld + HTML Overlay untuk Altar & Duel (Gaya Starter 2 + Starter 3)**
+  - Overworld `240x160` digambar piksel-demi-piksel di `Vec<u8>` Rust dengan `include_bytes!("*.rgba")` seperti Starter 1 dan 2, lalu layar duel & Altar Bifrost muncul sebagai panel HTML di atas/menggantikan canvas seperti Starter 3.
+  - *Plus:* Kode gambar lantai es, FOV piksel, dan animasi jembatan dari Starter 1 dan 2 hampir langsung terpakai ulang.
+  - *Minus:* Setiap aset sprite baru wajib dikonversi ke file raw `.rgba` dengan ukuran byte eksak (`W * H * 4`) dan wajib `wasm-pack build` setiap kali merevisi gambar; kedua anggota tim akan lebih sering menyentuh `game_wasm/src/lib.rs` yang sama.
+
+---
+
+## 5. Pembaruan Besar Konsep (15 Desember 2026) - Pivot ke Real-Time Action ala DOTA + Starter 1-5
+
+Setelah folder `starter4` (Matriks OBE, Invers, SPL, Rank/Nulitas, Cross Product) dan `starter5` (Subruang, Gram-Schmidt, Transformasi Linear $A\mathbf{v}$, Nilai & Vektor Eigen) ditambahkan ke workspace, konsep diperbarui sesuai arahan terbaru:
+
+1. **Perubahan Gaya Pertarungan -> Real-Time Action dengan Efek Skill ala DOTA:**
+   - Menggantikan duel *turn-based* murni dengan pertarungan *real-time* 60 FPS di arena (gerak `WASD` + bidik kursor mouse + 4 skill aktif `Q / W / E / R` ber-*cooldown*, indikator AoE/kerucut, dan *status effects* **Frost Slow**, **Chaos Burn DoT**, **Matrix Reflect**, serta **Eigen Break / Stun**).
+2. **Tetap Mempertahankan Sesi Interaktif Khas Starter 1-5:**
+   - Di momen progresi kunci, pemain membuka **Sesi Kalibrasi Rune** (Altar Basis Bifrost dari Starter 2, Brankas Upgrade Matriks/SPL $2\times 2$ dari Starter 4, serta Sesi *Eigen-Breaker* `R` dari Starter 5 saat menghancurkan perisai kebal *Eigen Aegis* milik Boss di `50%` HP).
+3. **Pemilihan 6 Topik Aljabar Linear (Melampaui Syarat Minimal 4 Topik Tanpa Overengineering):**
+   - (1) Vektor, Norma & Proyeksi Ortogonal (Starter 1), (2) Dot Product untuk Hitbox Kerucut `W` & FOV (Starter 1), (3) Basis & Kombinasi Linear $\mathbb{R}^2$ (Starter 2), (4) Rantai Markov AI Stance Boss & Aura Cuaca (Starter 3), (5) Determinan/Invers & SPL $2\times 2$ (Starter 4), serta (6) Transformasi Linear Proyektil $A\mathbf{v}$ & Nilai/Vektor Eigen Perisai Boss (Starter 5).
+   - *Anti-Overengineering:* Kuis input 12-kolom Gram-Schmidt $\mathbb{R}^3$, subruang abstrak, dan invers manual $3\times 3$ dipangkas agar tidak menghambat ritme *action*; juga tidak memakai engine eksternal berat atau fitur *shop/creep lane* MOBA.
+4. **Wajib Rust:**
+   - Simulasi *real-time* + seluruh 6 modul matematika berjalan di **Rust/WASM (`game_wasm`)**, sedangkan autentikasi Argon2id, verifikasi server, dan database SQLite berjalan di **Rust Native (`server` Axum)**.
+5. **Target Kualitas Baru -> Standar Portofolio ("Living Indie Action Game", Bukan Sekadar Game Tugas):**
+   - Menghilangkan kesan "kuis LKS di tengah pertarungan" dengan mengubah interaksi matematika menjadi **mekanik visual *real-time* di arena**:
+     - *Eigen-Breaker (`R`)* dilakukan dengan membidik sudut kursor hingga sinar $\mathbf{v}$ dan sinar terdistorsi $A\mathbf{v}$ berhimpit sejajar (*live eigenvector lock-on*), bukan mengetik di form pop-up (dengan opsi panel detail tetap bisa dilihat untuk pembuktian dosen).
+     - *Altar Bifrost* menggunakan penyelarasan tuas sinar kombinasi linear $c_1\mathbf{a} + c_2\mathbf{b}$ secara *live*.
+     - *Kombo Antar-Skill DOTA:* *Wall-Slam Stun* berbasis besar proyeksi ortogonal ke normal dinding ($\text{proj}_{\mathbf{n}}\mathbf{v}$) ala *Mars Spear*, serta kombo lempar kapak `Q` menembus kubah matriks `E` (*Prism Slingshot*).
+   - **Lapisan "Living Game & Portfolio Showcase" Hemat Kode (Tanpa Overengineering):**
+     1. *Detached Weapon & Matrix Procedural Animation:* Kapak Leviathan berputar mengikuti sudut mouse dan benar-benar lepas dari tangan saat `Q` terbang (serangan jarak dekat Kratos otomatis menjadi tinju perisai sampai kapak tertangkap kembali), ditambah efek *shear matrix* & bayangan *afterimage* saat *Dash*.
+     2. *Mimir's Vector Sight (`Tab` Toggle):* Layar utama bersih & sinematik seperti game indie komersial, namun saat tombol `Tab` ditekan muncul lapisan hologram vektor, kerucut *dot-product*, kisi matriks $A\mathbf{v}$, sumbu eigen, dan peluang Markov secara *real-time* (sangat kuat untuk demo dosen maupun *tech showcase* ke *recruiter*).
+     3. *Reaksi Lingkungan Dinamis:* Kapak es `Q` membekukan permukaan sesaat, api `W` meninggalkan bara, dan pilar retak saat terkena *Wall-Slam*.
+     4. *Game Juice:* *Hit-stop* (`50ms`), *micro screen-shake*, *bullet-time slow-mo* (`0.3s`) saat perisai Eigen Boss pecah, indikator *telegraph* serangan Boss, dan SFX sintetis Web Audio API.
+     5. *One-Click Guest Play + Hall of Valhalla Leaderboard:* Tombol main instan tanpa daftar akun untuk pengunjung portofolio (di samping Login Argon2id resmi untuk penilaian SQLite) serta papan rekor waktu/skor di SQLite.
+6. **Keputusan Pipeline Grafis -> Dipilih: Opsi C (Hybrid Canvas 2D + WebGL2 Post-Processing Shader Pass):**
+   - Map, sprite `.png`, teks *damage*, dan hologram `Tab` (*Mimir's Vector Sight*) tetap digambar cepat dan aman di Canvas 2D (`renderer.js`), kemudian diproses oleh 1 lapisan tipis WebGL2 GLSL (`webgl-fx.js`, ~80 baris) untuk efek *GPU bloom*, pencahayaan dinamis api `W` / es `Q`, distorsi ruang matriks `mat2` pada kubah `E`, serta *shockwave* saat perisai *Eigen Aegis* Boss pecah.
+   - Dilengkapi tombol `Shader FX: ON/OFF` agar aman berjalan di laptop tanpa akselerasi GPU.
+7. **Dokumen PRD Final & Tenggat Waktu Resmi (DISETUJUI):**
+   - PRD Final telah disetujui di `docs/PRD_GOD_OF_WAR_REALTIME_DOTA_ALIN.md`.
+   - **Tenggat Maksimal Penyelesaian Game (100% Tuntas): 4 Januari 2027** (`15 Des 2026 - 4 Jan 2027`, mencakup seluruh kode, aset sprite, shader WebGL2, pengujian restart `game.db`, dan paket rilis `.zip`).
+   - **5 - 9 Januari 2027:** 100% bebas koding, dikhususkan penuh bagi tim untuk menyusun laporan akhir sebelum batas pengumpulan kampus 9 Januari.
+8. **Rencana Implementasi Teknis & Visualisasi Konsep Akhir (SELESAI):**
+   - Rencana implementasi 4 Sprint (tuntas maksimal **4 Januari 2027**) tersimpan di `docs/superpowers/plans/2026-12-15-god-of-war-alin-realtime.md`.
+   - Gambar *concept art* hasil akhir game telah dibuat dan disimpan di dalam repo untuk acuan tim & laporan:
+     - `docs/concept-art/01_valhalla_boss_arena.jpg` (Pertarungan *real-time* arena Valhalla dengan efek *bloom* WebGL2, kapak lepas-tangan `Q` menembus kubah matriks `E`, kerucut api `W`, *Eigen Aegis* Valkyrie, dan HUD DOTA).
+     - `docs/concept-art/02_helheim_bifrost_vector_sight.jpg` (Lembah Es Helheim & Altar Jembatan Bifrost `c1*a + c2*b` saat mode hologram `Tab: Mimir's Vector Sight` aktif).
+   - **Penegasan 4 Stage Dunia, Pertemuan Jörmungandr & Dekorasi Hidup (Terkunci di PRD Bagian 4 & Plan Task 4/6):**
+     - *Stage 1 (Lembah Es Helheim):* Pinus beku, gugusan kristal es bercahaya, retakan es, obor api biru berkelip, hembusan salju mengikuti arah angin, serta pilar es/peti yang hancur berkeping saat terhantam skill.
+     - *Stage 2 (Danau Sembilan - Pertemuan Jörmungandr):* Mengadaptasi momen paling ikonik *God of War (2018)*! Sebelum dipanggil, siluet raksasa Jörmungandr melintas perlahan di bawah permukaan air gelap Danau Sembilan. Saat Kratos menyelaraskan **Tanduk Gjallarhorn** (kalibrasi matriks/SPL $2\times 2$ Starter 4) dan melempar kapaknya ke dermaga, layar bergetar disertai riak gelombang WebGL2 & gemuruh *sub-bass*, **kepala raksasa Jörmungandr** bangkit megah di tepi dermaga, **air danau surut** membuka jembatan batu kuno yang tadinya tenggelam, dan kapak Kratos mendapat berkah **"Eitr Imbued"** (*upgrade* permanen `weapon_upgraded`).
+     - *Stage 3 (Jurang Bifrost):* Jurang kosmik berbintang dengan batu melayang, ukiran altar Rune, dan jembatan cahaya Bifrost berdenyut ($c_1\mathbf{a} + c_2\mathbf{b}$).
+     - *Stage 4 (Pelataran Valhalla):* Ukiran lantai batu melingkar Yggdrasil, patung prajurit Einherjar, pilar arena yang bisa retak terkena *Wall-Slam* / *shockwave*, serta 6 tungku api (*braziers*) keliling arena yang memancarkan *point-light* WebGL2 dan berubah warna saat fase *Eigen Aegis* Boss aktif.
+9. **Pembagian Peran & Tenggat Masing-Masing Peran (Tenggat Individu H-1 Sebelum Hari Integrasi):**
+   - **Peran 1 (Real-Time Arena, Physics & Hybrid WebGL Lead - Topik 1, 2, 3):**
+     - **16 Des:** Setup kerangka `god-of-war-tubes/` & kontrak `lib.rs` (`chore/init-scaffold`).
+     - **19 Des:** Task 1 - `linalg.rs` & `basis.rs` lulus `cargo test` (`feat/p1-vector-basis`).
+     - **23 Des:** Task 4 - Simulasi 60 FPS `arena.rs` 4 Stage (termasuk surutnya air Danau Sembilan Jörmungandr), kapak `Q`, *Wall-Slam* `W`, kubah `E` (`feat/p1-arena-canvas2d`).
+     - **26 Des:** Task 6 - Canvas 2D `renderer.js`, sprite `.png` (Kratos, kapak, Jörmungandr, musuh, Boss), dekorasi hidup 4 Stage, hologram `Tab` (`feat/p1-arena-canvas2d`).
+     - **31 Des:** Task 7 - Shader WebGL2 `webgl-fx.js` (*bloom, light, ripple `mat2`, shockwave* + toggle `OFF`) (`feat/p1-webgl2-fx`).
+     - **3 Jan:** Task 9A - Uji lintas GPU, polesan akhir dekorasi 4 Stage, & rekam demo portofolio (`release/v1.0-tubes`).
+   - **Peran 2 (DOTA Effects, Boss Markov/Eigen & Rust Backend Lead - Topik 4, 5, 6):**
+     - **16 Des:** Review kontrak `lib.rs` bersama Peran 1 (`chore/init-scaffold`).
+     - **18 Des:** Task 2 - `markov.rs`, `matrix_small.rs`, & `linear_eigen.rs` lulus `cargo test` (`feat/p2-markov-matrix-eigen`).
+     - **19 Des:** Task 3 - `effects.rs` (*cooldown*, *Frost Slow, Burn DoT, Stun*, cuaca, *Eitr Imbued*, AI Boss & *Eigen Aegis*) (`feat/p2-markov-matrix-eigen`).
+     - **26 Des:** Task 5 - Backend Axum + Argon2id + SQLite `game.db` + *Hall of Valhalla* (`feat/p2-axum-sqlite`).
+     - **31 Des:** Task 8 - `index.html` & `ui-sessions.js` (HUD DOTA `Q/W/E/R`, *1-Click Guest Mode*, Tanduk Gjallarhorn Jörmungandr, tuas Bifrost, *lock-on* Eigen `R`, SFX Web Audio) (`feat/p2-dota-hud-sessions`).
+     - **3 Jan:** Task 9B - Uji *restart* `server/game.db`, `README.md` & `REFERENSI_HITUNGAN_LAPORAN.md`, paket `.zip` (`release/v1.0-tubes`).
+10. **Jadwal Integrasi Branch Git ke `main` (Sehari Setelah Tenggat Masing-Masing Peran):**
+    1. **16 Des 2026 (Integrasi 0):** Merge `chore/init-scaffold` -> `main`.
+    2. **20 Des 2026 (Integrasi 1):** Merge `feat/p1-vector-basis` + `feat/p2-markov-matrix-eigen` -> `main` (`cargo test` 6 topik lulus).
+    3. **27 Des 2026 (Integrasi 2):** Merge `feat/p1-arena-canvas2d` + `feat/p2-axum-sqlite` -> `main` (4 Stage playable + server SQLite nyambung).
+    4. **1 Jan 2027 (Integrasi 3):** Merge `feat/p1-webgl2-fx` + `feat/p2-dota-hud-sessions` -> `main` (Shader WebGL2 + HUD DOTA + Guest Mode menyatu).
+    5. **4 Jan 2027 (Integrasi 4 / Rilis Final):** Merge `release/v1.0-tubes` -> `main` + tag `v1.0-final` (**5-9 Jan: Code Freeze, 100% fokus menyusun laporan**).
+    - Aturan anti-konflik: masukkan `**/target/` dan `public/pkg/` ke `.gitignore` selama koding fitur supaya biner `.wasm` tidak pernah bentrok saat *merge*.
+11. **Perpindahan Direktori Kerja Aktif & Progres Implementasi (`15 Des 2026`):**
+    - Pengerjaan kode proyek resmi dipindahkan ke folder mandiri: **`d:\dal\TINGKAT 2\ALIN\PR\god-of-war-tubes`** (sedangkan `d:\dal\TINGKAT 2\ALIN\PR\tubes` tetap disimpan utuh sebagai arsip kelima referensi starter).
+    - **Aturan Git Tim:** Seluruh operasi `git init`, `branch`, `commit`, `push`, dan `pull` dilakukan secara mandiri oleh pengguna (agen tidak menjalankan perintah Git tersebut).
+    - **Pengguna memegang Peran 1** (*Real-Time Arena, Physics & Hybrid WebGL Lead*).
+    - **SELESAI - Setup Awal (`Integrasi 0`):**
+      - Dibuat `.gitignore` (mengabaikan `**/target/`, `public/pkg/`, `server/game.db`), `README.md`, `game_wasm/Cargo.toml`, kerangka stub Peran 2 (`server/Cargo.toml`, `server/src/main.rs`, `migrations/01_full_schema.sql`, `public/sprites/.gitkeep`), serta kontrak data bersama `game_wasm/src/contract.rs` (`RenderSnapshot`, `SaveDto`, dll.).
+    - **SELESAI - Task 1 (`[PERAN 1]` - `linalg.rs` & `basis.rs`):**
+      - Mengikuti siklus TDD (*RED* -> `6 failed` -> *GREEN* -> `7 passed; 0 failed` + `cargo check --target wasm32-unknown-unknown` bersih tanpa *warning*).
+      - `linalg.rs`: implementasi `Vec2` (`dot`, `norm`, `normalize` aman terhadap vektor nol, `direction_or` anti-NaN saat kursor tepat di Kratos, `project_onto`, `slide_along_wall`, `wall_slam_speed` untuk DOTA *Wall-Slam Stun*), `in_cone` (kerucut api `W`), dan `trainer_can_see` (FOV patroli Draugr).
+      - `basis.rs`: implementasi `BIFROST_RUNES` (4 Batu Rune Vektor termasuk pasangan jebakan kolinear), `determinant`, `spans_plane`, `coordinates_in_basis`, dan `verify_bifrost_beam`.
+    - **Langkah Selanjutnya untuk Peran 1 (setelah commit/push Integrasi 0 & Task 1):** Lanjut ke **Task 4 (`arena.rs`)** untuk simulasi real-time 60 FPS ke-4 Stage (termasuk Danau Sembilan Jörmungandr).

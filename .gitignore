@@ -1,0 +1,16 @@
+# Rust & WebAssembly build outputs (do not commit binaries on feature branches)
+**/target/
+public/pkg/
+
+# Local SQLite runtime database (commit explicitly with git add -f only for final submission if required)
+server/game.db
+server/game.db-journal
+server/game.db-wal
+server/game.db-shm
+
+# Editor & OS metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.superpowers/
