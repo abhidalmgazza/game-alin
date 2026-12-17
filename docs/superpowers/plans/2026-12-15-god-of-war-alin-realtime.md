@@ -29,10 +29,10 @@ Tenggat tiap peran dipasang **H-1 sebelum hari integrasi** agar masing-masing an
 | Tahap / Task | Rincian Pekerjaan Peran 1 | Branch Kerja | Tenggat Peran 1 |
 | :--- | :--- | :--- | :---: |
 | **Setup Awal** | Kerangka folder `god-of-war-tubes/`, `Cargo.toml`, `.gitignore`, & kontrak `RenderSnapshot` di `lib.rs` (bersama Peran 2). | `chore/init-scaffold` | **16 Des 2026** |
-| **Task 1** | Implementasi & uji unit `linalg.rs` (Topik 1 & 2) serta `basis.rs` (Topik 3) hingga `cargo test` hijau. | `feat/p1-vector-basis` | **19 Des 2026** |
-| **Task 4** | Simulasi 60 FPS `arena.rs`: peta 4 Stage (`64x32`, termasuk surutnya Danau Sembilan Jörmungandr), gerak `WASD` + *Dash*, kapak lepas-tangan `Q`, kerucut `W` (*Wall-Slam*), kubah `E`, patroli FOV. | `feat/p1-arena-canvas2d` | **23 Des 2026** |
-| **Task 6** | Canvas 2D `renderer.js`, sprite `.png` (Kratos, kapak, kepala raksasa Jörmungandr, musuh, Boss), dekorasi hidup 4 Stage, serta hologram `Tab: Mimir's Vector Sight`. | `feat/p1-arena-canvas2d` | **26 Des 2026** |
-| **Task 7** | Layer shader WebGL2 `webgl-fx.js` (*bloom*, cahaya api/es/tungku, riak air & `mat2` kubah `E`, *shockwave* `R`) + toggle fallback `Shader FX: ON/OFF` & *hit-stop/screen-shake*. | `feat/p1-webgl2-fx` | **31 Des 2026** |
+| **Task 1** | Implementasi & uji unit `linalg.rs` (Topik 1 & 2) serta `basis.rs` (Topik 3) hingga `cargo test` hijau. | `abhidal` | **19 Des 2026** |
+| **Task 4** | Simulasi 60 FPS `arena.rs`: peta 4 Stage (`64x32`, termasuk surutnya Danau Sembilan Jörmungandr), gerak `WASD` + *Dash*, kapak lepas-tangan `Q`, kerucut `W` (*Wall-Slam*), kubah `E`, patroli FOV. | `abhidal` | **23 Des 2026** |
+| **Task 6** | Canvas 2D `renderer.js`, sprite `.png` (Kratos, kapak, kepala raksasa Jörmungandr, musuh, Boss), dekorasi hidup 4 Stage, serta hologram `Tab: Mimir's Vector Sight`. | `abhidal` | **26 Des 2026** |
+| **Task 7** | Layer shader WebGL2 `webgl-fx.js` (*bloom*, cahaya api/es/tungku, riak air & `mat2` kubah `E`, *shockwave* `R`) + toggle fallback `Shader FX: ON/OFF` & *hit-stop/screen-shake*. | `abhidal` | **31 Des 2026** |
 | **Task 9A** | Uji lintas browser/GPU, polesan akhir dekorasi 4 Stage, dan perekaman video/GIF demo portofolio. | `release/v1.0-tubes` | **3 Jan 2027** |
 
 ### B. Peran 2: DOTA Effects, Boss Markov/Eigen & Rust Backend Lead
@@ -42,24 +42,26 @@ Tenggat tiap peran dipasang **H-1 sebelum hari integrasi** agar masing-masing an
 | Tahap / Task | Rincian Pekerjaan Peran 2 | Branch Kerja | Tenggat Peran 2 |
 | :--- | :--- | :--- | :---: |
 | **Setup Awal** | Review kontrak `RenderSnapshot` di `lib.rs` & skema data save/load bersama Peran 1. | `chore/init-scaffold` | **16 Des 2026** |
-| **Task 2** | Implementasi & uji unit `markov.rs` (Topik 4), `matrix_small.rs` (Topik 5), dan `linear_eigen.rs` (Topik 6) hingga `cargo test` hijau. | `feat/p2-markov-matrix-eigen` | **18 Des 2026** |
-| **Task 3** | Implementasi `effects.rs`: mesin *cooldown* `Q/W/E/R`, *status effects* DOTA (*Frost Slow, Burn DoT, Stun*), cuaca Fimbulwinter, berkah *Eitr Imbued*, AI Boss & perisai *Eigen Aegis*. | `feat/p2-markov-matrix-eigen` | **19 Des 2026** |
-| **Task 5** | Backend Rust `server/src/main.rs` (Axum + Argon2id) & `01_full_schema.sql`: simpan/muat `game.db`, validator server via `#[path]`, serta endpoint *Hall of Valhalla* leaderboard. | `feat/p2-axum-sqlite` | **26 Des 2026** |
-| **Task 8** | `index.html` & `ui-sessions.js`: HUD DOTA `Q/W/E/R`, *1-Click Guest Mode*, pemicu Tanduk Gjallarhorn Jörmungandr, tuas *live* Bifrost, *lock-on* Eigen `R`, & SFX Web Audio API. | `feat/p2-dota-hud-sessions` | **31 Des 2026** |
+| **Task 2** | Implementasi & uji unit `markov.rs` (Topik 4), `matrix_small.rs` (Topik 5), dan `linear_eigen.rs` (Topik 6) hingga `cargo test` hijau. | `zidane` | **18 Des 2026** |
+| **Task 3** | Implementasi `effects.rs`: mesin *cooldown* `Q/W/E/R`, *status effects* DOTA (*Frost Slow, Burn DoT, Stun*), cuaca Fimbulwinter, berkah *Eitr Imbued*, AI Boss & perisai *Eigen Aegis*. | `zidane` | **19 Des 2026** |
+| **Task 5** | Backend Rust `server/src/main.rs` (Axum + Argon2id) & `01_full_schema.sql`: simpan/muat `game.db`, validator server via `#[path]`, serta endpoint *Hall of Valhalla* leaderboard. | `zidane` | **26 Des 2026** |
+| **Task 8** | `index.html`, `ui-sessions.js` & `story.js`: HUD DOTA `Q/W/E/R`, *1-Click Guest Mode*, pemicu Tanduk Gjallarhorn Jörmungandr, tuas *live* Bifrost, *lock-on* Eigen `R`, SFX Web Audio API, serta Title Screen, Main Menu, Pause, Game Over, Victory, kartu pembuka stage, dan dialog bertema lore God of War (PRD Bagian 4A). | `zidane` | **31 Des 2026** |
 | **Task 9B** | Pengujian *restart* `server/game.db` dengan akun uji, penulisan `README.md` & `REFERENSI_HITUNGAN_LAPORAN.md`, serta pengemasan arsip `.zip` bersih. | `release/v1.0-tubes` | **3 Jan 2027** |
 
 ---
 
 ## 2. Jadwal Integrasi Branch Git ke `main`
 
+**Penamaan Branch (Final):** `abhidal` = branch kerja Peran 1, `zidane` = branch kerja Peran 2, `main` = branch integrasi, `release/v1.0-tubes` = branch rilis bersama. Tiap orang memakai satu branch pribadi sepanjang proyek dan di-*merge* ke `main` pada tiap titik integrasi (bukan satu branch per fitur).
+
 Setiap branch dari Peran 1 dan Peran 2 **wajib diintegrasikan ke `main` sehari setelah tenggat individu** pada 5 jadwal berikut:
 
 | Titik Integrasi | Tanggal Integrasi | Branch yang Di-merge ke `main` | Syarat Lolos Merge (*Merge Gate*) |
 | :--- | :---: | :--- | :--- |
 | **Integrasi 0** | **16 Des 2026** | `chore/init-scaffold` | Kerangka proyek, `.gitignore`, dan kontrak `RenderSnapshot` di `lib.rs` aktif di `main`. |
-| **Integrasi 1** | **20 Des 2026** | `feat/p1-vector-basis` + `feat/p2-markov-matrix-eigen` | `cd game_wasm && cargo test` lulus 100% untuk ke-6 topik matematika & `effects.rs`. |
-| **Integrasi 2** | **27 Des 2026** | `feat/p1-arena-canvas2d` + `feat/p2-axum-sqlite` | `wasm-pack build` sukses, `cd server && cargo test` lulus, dunia 4 Stage tampil di browser & tersimpan ke SQLite. |
-| **Integrasi 3** | **1 Jan 2027** | `feat/p1-webgl2-fx` + `feat/p2-dota-hud-sessions` | *Guest Mode*, Login SQLite, HUD DOTA `Q/W/E/R`, pemicu Jörmungandr, shader WebGL2 + toggle `OFF`, dan *Hall of Valhalla* menyatu penuh. |
+| **Integrasi 1** | **20 Des 2026** | `abhidal` + `zidane` | `cd game_wasm && cargo test` lulus 100% untuk ke-6 topik matematika & `effects.rs`. |
+| **Integrasi 2** | **27 Des 2026** | `abhidal` + `zidane` | `wasm-pack build` sukses, `cd server && cargo test` lulus, dunia 4 Stage tampil di browser & tersimpan ke SQLite. |
+| **Integrasi 3** | **1 Jan 2027** | `abhidal` + `zidane` | *Guest Mode*, Login SQLite, HUD DOTA `Q/W/E/R`, pemicu Jörmungandr, shader WebGL2 + toggle `OFF`, dan *Hall of Valhalla* menyatu penuh. |
 | **Integrasi 4 (Final)** | **4 Jan 2027** | `release/v1.0-tubes` -> Tag `v1.0-final` | Game 100% tuntas, bukti `server/game.db` terverifikasi setelah *restart*, paket `.zip` siap. **(5 - 9 Jan 2027: *Code Freeze*, fokus menyusun laporan)**. |
 
 **3 Protokol Anti-Konflik saat Integrasi:**
@@ -281,7 +283,7 @@ git commit -m "feat(combat): add DOTA status effects, weather modifiers, and Bos
   - `RealmEngine::calibrate_bifrost(&mut self, idx_a: usize, idx_b: usize, c1: f32, c2: f32) -> bool`
   - `RealmEngine::calibrate_forge(&mut self, det: f64, x: f64, y: f64) -> bool`
 
-- [ ] **Step 1: Write failing simulation tests in `arena.rs`**
+- [x] **Step 1: Write failing simulation tests in `arena.rs`**
 
 ```rust
 #[test]
@@ -303,16 +305,16 @@ fn w_cone_knockback_into_wall_triggers_projection_wall_slam_stun() {
 }
 ```
 
-- [ ] **Step 2: Run `cargo test` to verify failure**
+- [x] **Step 2: Run `cargo test` to verify failure**
 
 Run: `cd god-of-war-tubes/game_wasm; cargo test`
 Expected: FAIL.
 
-- [ ] **Step 3: Implement `arena.rs` and `#[wasm_bindgen]` methods in `lib.rs`**
+- [x] **Step 3: Implement `arena.rs` and `#[wasm_bindgen]` methods in `lib.rs`**
 
 Build the `64x32` 4-Stage grid (Cols `0..=15` Stage 1 Helheim Ice/Wind/Walls + 2 Draugr FOV scouts + Runes 0-1; Cols `16..=31` Stage 2 Lake of Nine / Jörmungandr Pier + Gjallarhorn Horn + sunken causeway unlocked when `serpent_summoned == true` + *Eitr Imbued* axe upgrade + Rune 2; Cols `32..=47` Stage 3 Bifrost Chasm + Altar + Rune 3; Cols `48..=63` Stage 4 Valhalla Boss Pit + Valkyrie Queen). Ensure `axe_in_hand == false` switches basic attack to short-range `Shield Bash` knockback until boomerang axe reaches `< 14px` of Kratos.
 
-- [ ] **Step 4: Run `cargo test` and test WASM compilation**
+- [x] **Step 4: Run `cargo test` and test WASM compilation**
 
 Run: `cd god-of-war-tubes/game_wasm; cargo test; wasm-pack build --target web --out-dir ../public/pkg`
 Expected: PASS and `god-of-war-tubes/public/pkg/game_wasm_bg.wasm` generated cleanly.
@@ -448,6 +450,7 @@ git commit -m "feat(webgl): add hybrid WebGL2 bloom, mat2 prism distortion, and 
 **Files:**
 - Create: `god-of-war-tubes/public/index.html`
 - Create: `god-of-war-tubes/public/ui-sessions.js`
+- Create: `god-of-war-tubes/public/story.js`
 
 **Interfaces:**
 - Consumes: `init, { RealmEngine }` from `./pkg/game_wasm.js`, `ArenaRenderer` from `./renderer.js`, `createPostFX` from `./webgl-fx.js`, `/api/*` endpoints from Task 5.
@@ -459,6 +462,9 @@ Wire together:
 - Bottom **DOTA HUD Bar**: Kratos HP & Spartan Rage bars, 4 skill boxes (`Q`, `W`, `E`, `R`) with live cooldown radial/timer overlays, Weather badge + `Stationary Px=x` readout, Boss Markov live `% Dive / % Guard` Mimir forecast, `Tab: Vector Sight` toggle, `Shader FX: ON/OFF` toggle, and `Simpan ke SQLite` button.
 - **Interactive Bifrost Laser Lever (`F` near Altar):** Real-time sliders for $(c_1, c_2)$ showing live beam $c_1\mathbf{a} + c_2\mathbf{b}$ reaching crystal target (plus expandable *Mode Input Angka Manual* for Bifrost, Brok-Sindri Forge $2\times 2$ SPL/Det, and Eigen-Breaker so academic grading can also test explicit typed wrong/right answers and log them via `POST /api/log-session`).
 - Lightweight Web Audio API procedural sound effects (`playAxeThrow`, `playFlameCone`, `playEigenLock`, `playShieldShatter`).
+- **Alur layar (PRD Bagian 4A):** `Title Screen -> Main Menu (Mulai Baru / Lanjutkan / Instant Demo / Hall of Valhalla / Pengaturan / Kredit / Masuk) -> Kartu Pembuka Stage -> Gameplay <-> Pause (Esc) -> Game Over / Victory`. `Lanjutkan` hanya aktif bila ada save. Game Over mengulang dari awal stage berjalan tanpa menghapus progres Rune, jembatan, atau upgrade.
+- **`story.js`:** data murni berisi 4 kartu pembuka stage (judul, 2-3 baris narasi, tujuan), dialog kunci (Mimir, Atreus, Jörmungandr, Sigrun), teks Game Over, dan kartu penutup. Kartu pembuka hanya tampil otomatis sekali per save lewat `stage_intro_seen_mask`, dan bisa dibuka ulang dari menu Pause. Dialog kecil tampil di bawah layar tanpa menghentikan gerak dan bisa dilewati.
+- Review Focus tambahan: `Lanjutkan` tanpa save harus nonaktif (bukan error); menekan `Esc` saat kartu pembuka atau dialog tampil tidak boleh membuat game berjalan di belakang menu; Guest Mode tanpa login tetap bisa menampilkan menu dan narasi.
 
 - [ ] **Step 2: Build WASM & run end-to-end local server check**
 

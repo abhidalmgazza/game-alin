@@ -106,6 +106,46 @@ Satu dunia kontinu `1024 x 512` piksel (`64 x 32` ubin) dengan kamera *scrolling
 
 ---
 
+## 4A. Menu Utama, Alur Layar & Narasi Stage (Lore God of War 2018)
+
+Tujuan bagian ini: pemain punya alasan cerita untuk lanjut dari stage ke stage, dan setiap konsep matematika muncul karena kebutuhan cerita, bukan sekadar soal. Seluruh teks disimpan sebagai data di `public/story.js` (milik Peran 2) agar mudah diedit tanpa menyentuh logika game. Urutan peristiwa lore dipadatkan dan disesuaikan untuk kebutuhan gameplay.
+
+### A. Alur Layar
+```text
+Title Screen -> Main Menu -> [Kartu Pembuka Stage] -> Gameplay <-> Pause
+                                                         |-> Game Over -> ulang dari checkpoint stage
+                                                         '-> Victory -> rekap statistik -> Hall of Valhalla
+```
+- **Title Screen:** logo game, latar arena dengan salju dan api, teks "Tekan Enter".
+- **Main Menu:** `Mulai Baru`, `Lanjutkan` (aktif bila ada save di SQLite, atau save lokal untuk Guest), `Instant Demo`, `Hall of Valhalla`, `Pengaturan`, `Kredit`, dan `Masuk / Daftar` untuk akun SQLite.
+- **Pengaturan:** `Shader FX ON/OFF`, volume SFX, `Vector Sight default ON/OFF`, tampilan daftar kontrol.
+- **Pause (`Esc`):** `Lanjutkan`, `Pengaturan`, `Simpan ke SQLite`, `Kembali ke Menu Utama`.
+- **Game Over:** teks singkat Mimir, lalu `Coba Lagi` dari awal stage berjalan (progres Rune, jembatan, dan upgrade tidak hilang).
+- **Victory:** kartu penutup cerita, rekap waktu, jumlah Rune, jumlah terdeteksi patroli, lalu waktu masuk ke `best_clear_ms` dan papan rekor.
+- **Kartu Pembuka Stage:** layar penuh gelap berisi judul stage, 2-3 baris narasi, satu tujuan, dan tombol `Enter` untuk mulai. Dilewati dengan `Space`/`Enter`, dan hanya tampil otomatis sekali per save (`stage_intro_seen_mask`). Pemain bisa membukanya lagi dari menu Pause.
+- **Dialog di dalam game:** kotak teks kecil di bawah layar (nama pembicara + 1-2 kalimat) yang tidak menghentikan gerak, dipicu oleh posisi atau kejadian tertentu.
+
+### B. Premis Cerita
+Kratos dan putranya Atreus menjalankan permintaan terakhir Faye: menyebarkan abunya dari puncak tertinggi sembilan dunia. Kepala Mimir, yang dibawa Kratos di sabuknya, jadi pemandu dan tahu jalur antardunia. Dalam game ini Atreus tampil lewat suara/dialog singkat saja (tanpa sprite tambahan) supaya beban aset tetap kecil. Penghalang tiap stage selalu berupa rintangan fisik yang hanya bisa dilewati dengan konsep Aljabar Linear, dan Mimir menjelaskan kenapa dengan bahasa cerita.
+
+### C. Narasi per Stage
+| Stage | Kartu pembuka (ringkas) | Tujuan di layar | Dialog kunci | Alasan konsep matematika muncul |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Lembah Es Helheim** | Kabut dingin menutup jalur menuju puncak. Draugr berpatroli di danau beku, dan Mimir mengingatkan bahwa Batu Rune di sini adalah kunci pintu-pintu selanjutnya. | Kumpulkan 2 Batu Rune Vektor | Mimir: "Jangan terlihat, Anak Muda. Draugr hanya melihat apa yang ada di depannya." | Es licin dan angin (vektor, proyeksi dinding) untuk bergerak; kerucut pandang Draugr (dot product) untuk menyelinap. |
+| **2. Danau Sembilan** | Jalan menuju puncak tenggelam di bawah danau. Menurut Mimir, hanya Jörmungandr, Sang Ular Dunia, yang bisa menyurutkan airnya, dan Tanduk Gjallarhorn bisa memanggilnya. | Selaraskan dan bunyikan Tanduk Gjallarhorn | Atreus: "Ayah, ada sesuatu yang sangat besar di bawah air." Jörmungandr: "Kau membangunkanku, Hantu Sparta..." | Resonansi tanduk disetel dengan sistem persamaan/matriks 2x2 (determinan dan invers), kunci untuk memanggil Jörmungandr. |
+| **3. Jurang Bifrost** | Di seberang jurang ada gerbang menuju Valhalla, dan jembatan kosmik Bifrost sudah padam. Mimir: dua Batu Rune dari stage sebelumnya adalah "arah" yang harus dipadukan. | Bentangkan jembatan Bifrost | Mimir: "Dua arah saja tidak cukup kalau keduanya sejajar. Pilih dua yang berbeda." | Basis dan kombinasi linear: dua Rune yang bebas linear dengan koefisien tepat menyentuh kristal sasaran. |
+| **4. Pelataran Valhalla** | Valkyrie Queen Sigrun menjaga gerbang puncak. Perisai kristalnya menolak semua serangan biasa. Mimir: perisai itu mengubah arah segalanya, kecuali satu sumbu. | Kalahkan Valkyrie Queen | Sigrun: "Tak ada yang melewati gerbang ini tanpa izinku." Mimir: "Cari arah yang tidak berubah saat perisainya bekerja!" | Rantai Markov (pola serangan Sigrun yang bisa ditebak) dan vektor eigen (sumbu yang tidak berubah arah) untuk memecahkan perisai. |
+
+### D. Kartu Penutup
+Setelah Sigrun jatuh, gerbang puncak terbuka. Kratos menaburkan abu Faye dari puncak sambil Atreus berdiri di sampingnya, lalu muncul rekap statistik dan tombol `Hall of Valhalla`.
+
+### E. Batasan Biaya (Anti-Overengineering)
+- Tidak ada video atau animasi sinematik. Semua adegan memakai kartu teks, potret statis opsional, dan dialog kecil.
+- Atreus dan Jörmungandr (selain kepala raksasa yang sudah ada di Stage 2) tidak memerlukan sprite baru.
+- Teks dapat diubah di `story.js` tanpa kompilasi ulang WASM.
+
+---
+
 ## 5. Arsitektur Teknis Wajib Rust di `d:\dal\TINGKAT 2\ALIN\PR\god-of-war-tubes`
 
 ```text
@@ -145,7 +185,7 @@ god-of-war-tubes/
 
 Menyimpan seluruh bukti praktikum dan fitur portofolio dalam satu basis data relasional (disertai *Guest Mode* di sisi klien yang tidak memerlukan login untuk pengunjung portofolio):
 - `users`: `id`, `username`, `password_hash` (Argon2id).
-- `player_saves`: `user_id`, `pos_x`, `pos_y`, `player_hp`, `spotted_count`, `collected_runes_mask`, `serpent_summoned` (status bangkitnya Jörmungandr & surutnya Danau Sembilan), `bridge_open`, `weapon_upgraded` (*Eitr Imbued*), `current_weather`, `eigen_shield_broken`, `boss_defeated`, `best_clear_ms` (papan rekor *Hall of Valhalla*), `updated_at`.
+- `player_saves`: `user_id`, `pos_x`, `pos_y`, `player_hp`, `spotted_count`, `collected_runes_mask`, `serpent_summoned` (status bangkitnya Jörmungandr & surutnya Danau Sembilan), `bridge_open`, `weapon_upgraded` (*Eitr Imbued*), `current_weather`, `eigen_shield_broken`, `boss_defeated`, `stage_intro_seen_mask` (kartu pembuka stage yang sudah dilihat), `best_clear_ms` (papan rekor *Hall of Valhalla*), `updated_at`.
 - `session_logs`: mencatat riwayat penyelesaian maupun percobaan pada ketiga mekanik kalibrasi (`gjallarhorn_matrix`, `bifrost_basis`, `boss_eigen`) beserta nilai parameter matematikanya sebagai bukti persistensi SQLite saat server di-*restart*.
 
 ---
@@ -155,26 +195,26 @@ Menyimpan seluruh bukti praktikum dan fitur portofolio dalam satu basis data rel
 ### A. Tugas & Tenggat Peran 1 (Real-Time Arena, Physics & Hybrid WebGL Lead)
 - **Topik Alin & File:** Topik 1, 2, 3 (`linalg.rs`, `basis.rs`, `arena.rs`, `renderer.js`, `webgl-fx.js`, `public/sprites/*`).
   1. **Maks 16 Des:** Setup kerangka `god-of-war-tubes/` & kontrak `RenderSnapshot` di `lib.rs` (`chore/init-scaffold`).
-  2. **Maks 19 Des:** Modul `linalg.rs` & `basis.rs` lulus `cargo test` (`feat/p1-vector-basis`).
-  3. **Maks 23 Des:** Simulasi 60 FPS `arena.rs` untuk 4 Stage (`64x32`, termasuk surutnya air Danau Sembilan Jörmungandr), kapak lepas-tangan `Q`, kerucut `W` (*Wall-Slam*), kubah `E` (`feat/p1-arena-canvas2d`).
-  4. **Maks 26 Des:** Canvas 2D `renderer.js`, aset sprite `.png`, dekorasi hidup 4 Stage, & hologram `Tab` *Vector Sight* (`feat/p1-arena-canvas2d`).
-  5. **Maks 31 Des:** Shader WebGL2 `webgl-fx.js` (*bloom, lighting, ripple `mat2`, shockwave* + toggle `OFF`) (`feat/p1-webgl2-fx`).
+  2. **Maks 19 Des:** Modul `linalg.rs` & `basis.rs` lulus `cargo test` (`abhidal`).
+  3. **Maks 23 Des:** Simulasi 60 FPS `arena.rs` untuk 4 Stage (`64x32`, termasuk surutnya air Danau Sembilan Jörmungandr), kapak lepas-tangan `Q`, kerucut `W` (*Wall-Slam*), kubah `E` (`abhidal`).
+  4. **Maks 26 Des:** Canvas 2D `renderer.js`, aset sprite `.png`, dekorasi hidup 4 Stage, & hologram `Tab` *Vector Sight* (`abhidal`).
+  5. **Maks 31 Des:** Shader WebGL2 `webgl-fx.js` (*bloom, lighting, ripple `mat2`, shockwave* + toggle `OFF`) (`abhidal`).
   6. **Maks 3 Jan:** Uji lintas GPU, polesan akhir dekorasi 4 Stage, & rekam demo portofolio (`release/v1.0-tubes`).
 
 ### B. Tugas & Tenggat Peran 2 (DOTA Effects, Boss Markov/Eigen & Rust Backend Lead)
 - **Topik Alin & File:** Topik 4, 5, 6 (`markov.rs`, `matrix_small.rs`, `linear_eigen.rs`, `effects.rs`, `server/src/main.rs`, `migrations/`, `index.html`, `ui-sessions.js`).
   1. **Maks 16 Des:** Review kontrak `lib.rs` & skema data bersama Peran 1 (`chore/init-scaffold`).
-  2. **Maks 18 Des:** Modul `markov.rs`, `matrix_small.rs`, & `linear_eigen.rs` lulus `cargo test` (`feat/p2-markov-matrix-eigen`).
-  3. **Maks 19 Des:** Mesin `effects.rs` (*cooldown* `Q/W/E/R`, *Slow/Burn/Stun*, cuaca, *Eitr Imbued*, AI Boss & *Eigen Aegis*) (`feat/p2-markov-matrix-eigen`).
-  4. **Maks 26 Des:** Server Axum + Argon2id + SQLite `game.db` + *Hall of Valhalla* leaderboard (`feat/p2-axum-sqlite`).
-  5. **Maks 31 Des:** HUD DOTA `Q/W/E/R`, *1-Click Guest Mode*, pemicu Tanduk Gjallarhorn Jörmungandr, tuas Bifrost, *lock-on* Eigen `R`, & SFX Web Audio (`feat/p2-dota-hud-sessions`).
+  2. **Maks 18 Des:** Modul `markov.rs`, `matrix_small.rs`, & `linear_eigen.rs` lulus `cargo test` (`zidane`).
+  3. **Maks 19 Des:** Mesin `effects.rs` (*cooldown* `Q/W/E/R`, *Slow/Burn/Stun*, cuaca, *Eitr Imbued*, AI Boss & *Eigen Aegis*) (`zidane`).
+  4. **Maks 26 Des:** Server Axum + Argon2id + SQLite `game.db` + *Hall of Valhalla* leaderboard (`zidane`).
+  5. **Maks 31 Des:** HUD DOTA `Q/W/E/R`, *1-Click Guest Mode*, pemicu Tanduk Gjallarhorn Jörmungandr, tuas Bifrost, *lock-on* Eigen `R`, SFX Web Audio, serta **Title Screen, Main Menu, Pause, Game Over, Victory, kartu pembuka stage, dan dialog dari `story.js` (Bagian 4A)** (`zidane`).
   6. **Maks 3 Jan:** Uji *restart* `server/game.db`, penulisan `README.md` & referensi hitungan laporan, serta paket `.zip` (`release/v1.0-tubes`).
 
 ### C. Jadwal Integrasi Branch ke `main`
 - **Integrasi 0 (16 Des 2026):** Merge `chore/init-scaffold` -> `main`.
-- **Integrasi 1 (20 Des 2026):** Merge `feat/p1-vector-basis` + `feat/p2-markov-matrix-eigen` -> `main` (Gate: `cargo test` 6 topik lulus).
-- **Integrasi 2 (27 Des 2026):** Merge `feat/p1-arena-canvas2d` + `feat/p2-axum-sqlite` -> `main` (Gate: WASM + server SQLite & 4 Stage jalan).
-- **Integrasi 3 (1 Jan 2027):** Merge `feat/p1-webgl2-fx` + `feat/p2-dota-hud-sessions` -> `main` (Gate: WebGL2 + HUD DOTA + Guest Mode menyatu).
+- **Integrasi 1 (20 Des 2026):** Merge `abhidal` + `zidane` -> `main` (Gate: `cargo test` 6 topik lulus).
+- **Integrasi 2 (27 Des 2026):** Merge `abhidal` + `zidane` -> `main` (Gate: WASM + server SQLite & 4 Stage jalan).
+- **Integrasi 3 (1 Jan 2027):** Merge `abhidal` + `zidane` -> `main` (Gate: WebGL2 + HUD DOTA + Guest Mode menyatu).
 - **Integrasi 4 / Rilis Final (4 Jan 2027):** Merge `release/v1.0-tubes` -> `main` (`v1.0-final`). **Tanggal 5 - 9 Januari 2027: *Code Freeze* (fokus menyusun laporan akhir).**
 
 ---
@@ -183,5 +223,6 @@ Menyimpan seluruh bukti praktikum dan fitur portofolio dalam satu basis data rel
 
 1. `cargo test` di dalam `game_wasm/` meluluskan seluruh uji unit untuk keenam topik Aljabar Linear (Vektor, Dot Product, Basis $\mathbb{R}^2$, Rantai Markov, Matriks/SPL $2\times 2$, Transformasi Linear & Eigen $2\times 2$).
 2. Pertarungan berjalan *real-time* mulus di browser: keempat skill `Q / W / E / R` memiliki efek visual bergaya DOTA, *cooldown* berfungsi, proyektil `Q` bisa dibelokkan medan matriks `E`, dan `W` membakar musuh di dalam sudut kerucut *dot product*.
-3. Ketiga Sesi Taktis (Jembatan Bifrost, Brankas Upgrade Brok-Sindri, dan *Eigen-Breaker* perisai Boss) menolak jawaban matematika yang salah dengan umpan balik jelas dan membuka progres permainan saat jawaban benar.
-4. Seluruh progres (posisi, Batu Rune, status jembatan, status *upgrade* senjata, cuaca, log sesi matematika, dan status kalahnya Valkyrie Queen) tersimpan di `server/game.db` dan pulih utuh setelah server Axum dimatikan lalu dinyalakan ulang.
+3. Ketiga mekanik kalibrasi (Tanduk Gjallarhorn pemanggil Jörmungandr, Altar Jembatan Bifrost, dan *Eigen-Breaker* perisai Boss) menolak jawaban matematika yang salah dengan umpan balik jelas dan membuka progres permainan saat jawaban benar.
+4. Seluruh progres (posisi, Batu Rune, status jembatan, status *upgrade* senjata, cuaca, log sesi matematika, kartu pembuka yang sudah dilihat, dan status kalahnya Valkyrie Queen) tersimpan di `server/game.db` dan pulih utuh setelah server Axum dimatikan lalu dinyalakan ulang.
+5. Alur layar lengkap berfungsi (Title, Main Menu, Pause, Game Over, Victory), `Lanjutkan` memuat save yang benar, dan tiap stage menampilkan kartu pembuka dengan tujuan yang jelas sebelum dimainkan.

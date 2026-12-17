@@ -21,6 +21,23 @@ pub struct RenderSnapshot {
     pub runes_mask: u8,
     pub spotted_count: u32,
     pub fx: FxCueSnap,
+    /// Tambahan Task 4 (kompatibel mundur lewat serde default): kerucut Skill W yang sedang aktif.
+    #[serde(default)]
+    pub cone_fx: Option<ConeFxSnap>,
+    /// Tambahan Task 4: petak kolam Stage 1 yang sedang membeku akibat Skill Q (kolom, baris).
+    #[serde(default)]
+    pub frozen_tiles: Vec<[i32; 2]>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ConeFxSnap {
+    pub origin_x: f32,
+    pub origin_y: f32,
+    pub dir_x: f32,
+    pub dir_y: f32,
+    pub range: f32,
+    pub half_angle_deg: f32,
+    pub life_s: f32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

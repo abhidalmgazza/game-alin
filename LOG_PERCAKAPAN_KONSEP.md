@@ -157,23 +157,23 @@ Setelah folder `starter4` (Matriks OBE, Invers, SPL, Rank/Nulitas, Cross Product
 9. **Pembagian Peran & Tenggat Masing-Masing Peran (Tenggat Individu H-1 Sebelum Hari Integrasi):**
    - **Peran 1 (Real-Time Arena, Physics & Hybrid WebGL Lead - Topik 1, 2, 3):**
      - **16 Des:** Setup kerangka `god-of-war-tubes/` & kontrak `lib.rs` (`chore/init-scaffold`).
-     - **19 Des:** Task 1 - `linalg.rs` & `basis.rs` lulus `cargo test` (`feat/p1-vector-basis`).
-     - **23 Des:** Task 4 - Simulasi 60 FPS `arena.rs` 4 Stage (termasuk surutnya air Danau Sembilan Jörmungandr), kapak `Q`, *Wall-Slam* `W`, kubah `E` (`feat/p1-arena-canvas2d`).
-     - **26 Des:** Task 6 - Canvas 2D `renderer.js`, sprite `.png` (Kratos, kapak, Jörmungandr, musuh, Boss), dekorasi hidup 4 Stage, hologram `Tab` (`feat/p1-arena-canvas2d`).
-     - **31 Des:** Task 7 - Shader WebGL2 `webgl-fx.js` (*bloom, light, ripple `mat2`, shockwave* + toggle `OFF`) (`feat/p1-webgl2-fx`).
+     - **19 Des:** Task 1 - `linalg.rs` & `basis.rs` lulus `cargo test` (`abhidal`).
+     - **23 Des:** Task 4 - Simulasi 60 FPS `arena.rs` 4 Stage (termasuk surutnya air Danau Sembilan Jörmungandr), kapak `Q`, *Wall-Slam* `W`, kubah `E` (`abhidal`).
+     - **26 Des:** Task 6 - Canvas 2D `renderer.js`, sprite `.png` (Kratos, kapak, Jörmungandr, musuh, Boss), dekorasi hidup 4 Stage, hologram `Tab` (`abhidal`).
+     - **31 Des:** Task 7 - Shader WebGL2 `webgl-fx.js` (*bloom, light, ripple `mat2`, shockwave* + toggle `OFF`) (`abhidal`).
      - **3 Jan:** Task 9A - Uji lintas GPU, polesan akhir dekorasi 4 Stage, & rekam demo portofolio (`release/v1.0-tubes`).
    - **Peran 2 (DOTA Effects, Boss Markov/Eigen & Rust Backend Lead - Topik 4, 5, 6):**
      - **16 Des:** Review kontrak `lib.rs` bersama Peran 1 (`chore/init-scaffold`).
-     - **18 Des:** Task 2 - `markov.rs`, `matrix_small.rs`, & `linear_eigen.rs` lulus `cargo test` (`feat/p2-markov-matrix-eigen`).
-     - **19 Des:** Task 3 - `effects.rs` (*cooldown*, *Frost Slow, Burn DoT, Stun*, cuaca, *Eitr Imbued*, AI Boss & *Eigen Aegis*) (`feat/p2-markov-matrix-eigen`).
-     - **26 Des:** Task 5 - Backend Axum + Argon2id + SQLite `game.db` + *Hall of Valhalla* (`feat/p2-axum-sqlite`).
-     - **31 Des:** Task 8 - `index.html` & `ui-sessions.js` (HUD DOTA `Q/W/E/R`, *1-Click Guest Mode*, Tanduk Gjallarhorn Jörmungandr, tuas Bifrost, *lock-on* Eigen `R`, SFX Web Audio) (`feat/p2-dota-hud-sessions`).
+     - **18 Des:** Task 2 - `markov.rs`, `matrix_small.rs`, & `linear_eigen.rs` lulus `cargo test` (`zidane`).
+     - **19 Des:** Task 3 - `effects.rs` (*cooldown*, *Frost Slow, Burn DoT, Stun*, cuaca, *Eitr Imbued*, AI Boss & *Eigen Aegis*) (`zidane`).
+     - **26 Des:** Task 5 - Backend Axum + Argon2id + SQLite `game.db` + *Hall of Valhalla* (`zidane`).
+     - **31 Des:** Task 8 - `index.html` & `ui-sessions.js` (HUD DOTA `Q/W/E/R`, *1-Click Guest Mode*, Tanduk Gjallarhorn Jörmungandr, tuas Bifrost, *lock-on* Eigen `R`, SFX Web Audio) (`zidane`).
      - **3 Jan:** Task 9B - Uji *restart* `server/game.db`, `README.md` & `REFERENSI_HITUNGAN_LAPORAN.md`, paket `.zip` (`release/v1.0-tubes`).
 10. **Jadwal Integrasi Branch Git ke `main` (Sehari Setelah Tenggat Masing-Masing Peran):**
     1. **16 Des 2026 (Integrasi 0):** Merge `chore/init-scaffold` -> `main`.
-    2. **20 Des 2026 (Integrasi 1):** Merge `feat/p1-vector-basis` + `feat/p2-markov-matrix-eigen` -> `main` (`cargo test` 6 topik lulus).
-    3. **27 Des 2026 (Integrasi 2):** Merge `feat/p1-arena-canvas2d` + `feat/p2-axum-sqlite` -> `main` (4 Stage playable + server SQLite nyambung).
-    4. **1 Jan 2027 (Integrasi 3):** Merge `feat/p1-webgl2-fx` + `feat/p2-dota-hud-sessions` -> `main` (Shader WebGL2 + HUD DOTA + Guest Mode menyatu).
+    2. **20 Des 2026 (Integrasi 1):** Merge `abhidal` + `zidane` -> `main` (`cargo test` 6 topik lulus).
+    3. **27 Des 2026 (Integrasi 2):** Merge `abhidal` + `zidane` -> `main` (4 Stage playable + server SQLite nyambung).
+    4. **1 Jan 2027 (Integrasi 3):** Merge `abhidal` + `zidane` -> `main` (Shader WebGL2 + HUD DOTA + Guest Mode menyatu).
     5. **4 Jan 2027 (Integrasi 4 / Rilis Final):** Merge `release/v1.0-tubes` -> `main` + tag `v1.0-final` (**5-9 Jan: Code Freeze, 100% fokus menyusun laporan**).
     - Aturan anti-konflik: masukkan `**/target/` dan `public/pkg/` ke `.gitignore` selama koding fitur supaya biner `.wasm` tidak pernah bentrok saat *merge*.
 11. **Perpindahan Direktori Kerja Aktif & Progres Implementasi (`15 Des 2026`):**
@@ -187,3 +187,18 @@ Setelah folder `starter4` (Matriks OBE, Invers, SPL, Rank/Nulitas, Cross Product
       - `linalg.rs`: implementasi `Vec2` (`dot`, `norm`, `normalize` aman terhadap vektor nol, `direction_or` anti-NaN saat kursor tepat di Kratos, `project_onto`, `slide_along_wall`, `wall_slam_speed` untuk DOTA *Wall-Slam Stun*), `in_cone` (kerucut api `W`), dan `trainer_can_see` (FOV patroli Draugr).
       - `basis.rs`: implementasi `BIFROST_RUNES` (4 Batu Rune Vektor termasuk pasangan jebakan kolinear), `determinant`, `spans_plane`, `coordinates_in_basis`, dan `verify_bifrost_beam`.
     - **Langkah Selanjutnya untuk Peran 1 (setelah commit/push Integrasi 0 & Task 1):** Lanjut ke **Task 4 (`arena.rs`)** untuk simulasi real-time 60 FPS ke-4 Stage (termasuk Danau Sembilan Jörmungandr).
+
+12. **Menu Utama & Narasi Stage (Lore God of War 2018) - DISETUJUI (`17 Des 2026`):**
+    - Pertanyaan pengguna: apakah rancangan sudah memuat menu utama dan narasi per stage? Hasil cek PRD: **belum**, hanya ada kartu Login/Instant Play dan lore Jörmungandr sebagai mekanik.
+    - Ditambahkan **PRD Bagian 4A**: alur layar `Title -> Main Menu -> Kartu Pembuka Stage -> Gameplay <-> Pause -> Game Over / Victory`, serta menu `Mulai Baru / Lanjutkan / Instant Demo / Hall of Valhalla / Pengaturan / Kredit / Masuk`.
+    - Premis: Kratos dan Atreus menyebarkan abu Faye dari puncak tertinggi sembilan dunia, dipandu kepala Mimir. Narasi per stage: (1) Helheim, kumpulkan 2 Rune, menyelinap dari Draugr; (2) Danau Sembilan, bunyikan Tanduk Gjallarhorn untuk memanggil Jörmungandr; (3) Bifrost, bentangkan jembatan dengan dua Rune bebas linear; (4) Valhalla, kalahkan Valkyrie Queen Sigrun dengan memecahkan perisai lewat vektor eigen. Penutup: abu Faye ditaburkan dari puncak.
+    - Atreus hanya hadir lewat dialog (tanpa sprite tambahan). Tanpa video atau sinematik, semua teks di `public/story.js`.
+    - Dampak: **Task 8 (Peran 2, tenggat 31 Des)** bertambah menu, kartu pembuka, dan dialog. Skema SQLite bertambah kolom `stage_intro_seen_mask`. Peran 1 tidak ada tugas tambahan.
+
+13. **Penyelesaian Task 4 Peran 1 - Simulasi Arena 60 FPS & Facade WASM (`17 Des 2026`):**
+    - Diimplementasikan di branch `abhidal` menggunakan siklus TDD (*RED* -> *GREEN* `26 passed; 0 failed` tanpa *warning*, serta lolos paket `wasm-pack build --target web`):
+      - `game_wasm/src/arena.rs` & `game_wasm/src/arena_sim.rs`: peta kontinu 4 Stage `64x32` (Stage 1 Helheim Es/Angin/Kolam/Tebing, Stage 2 Dermaga & Jalan Batu Tenggelam Danau Sembilan Jörmungandr, Stage 3 Jurang & Jembatan Bifrost, Stage 4 Pelataran Valhalla), gerak `WASD` ternormalisasi + `Shift` *Dash* ber-*cooldown*, kapak lepas-tangan `Q` (*boomerang* + membekukan kolam menjadi es + diperkuat kubah matriks `E` + bonus *Eitr Imbued*), pergantian serangan dasar otomatis menjadi **Guardian Shield Bash** saat kapak terbang di udara, kerucut api `W` (*dot product* + *Burn DoT* + *Wall-Slam Stun* berbasis `wall_slam_speed`), kubah matriks `E` pemantul proyektil musuh (`A * v`), patroli FOV Draugr (dipengaruhi kabut), koleksi 4 Batu Rune, kalibrasi Altar Bifrost & Tanduk Gjallarhorn, serta *respawn checkpoint* per stage.
+      - `game_wasm/src/arena_tests.rs`: 18 uji unit simulasi menyeluruh termasuk perlindungan input `NaN`/`Infinity` dan *zero-offset cursor aim*.
+      - `game_wasm/src/contract.rs`: ditambah field kompatibel-mundur `#[serde(default)]` `cone_fx` dan `frozen_tiles` pada `RenderSnapshot`.
+      - `game_wasm/src/lib.rs`: `#[wasm_bindgen] pub struct RealmEngine` (`new`, `tick`, `cast_skill`, `calibrate_bifrost`, `calibrate_forge`, `set_weather`, `export_save`).
+    - **Langkah Selanjutnya untuk Peran 1 (setelah commit mandiri pengguna di branch `abhidal`):** **Task 6 (`public/renderer.js` & aset sprite `.png` 4 Stage + hologram `Tab: Mimir's Vector Sight`)**.
