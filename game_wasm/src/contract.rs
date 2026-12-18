@@ -27,6 +27,95 @@ pub struct RenderSnapshot {
     /// Tambahan Task 4: petak kolam Stage 1 yang sedang membeku akibat Skill Q (kolom, baris).
     #[serde(default)]
     pub frozen_tiles: Vec<[i32; 2]>,
+    /// Tambahan dunia luas 4-Stage: mekanisme interaktif (roda gigi kapak, Hel-Bramble, Peti Nornir, lonceng, gerbang).
+    #[serde(default)]
+    pub mechanisms: Vec<MechanismSnap>,
+    /// Posisi 4 Batu Rune di dunia agar bisa digambar di peta sebelum dipungut.
+    #[serde(default)]
+    pub runes_on_ground: Vec<RunePickupSnap>,
+    /// Boss penjaga aktif pada Stage 1-3 (Mattugr Helson, Frost Ancient, Svartaljofurr).
+    #[serde(default)]
+    pub active_stage_boss: Option<StageBossSnap>,
+    /// Bitmask Boss tiap stage yang sudah dikalahkan (bit 0..=3).
+    #[serde(default)]
+    pub boss_cleared_mask: u8,
+    /// Menandakan kapak sedang tertancap menahan roda gigi gerbang.
+    #[serde(default)]
+    pub axe_pinned: bool,
+    /// Efek tebasan sabit kombo 3-hit ala Sephiria.
+    #[serde(default)]
+    pub slash_fx: Option<SlashFxSnap>,
+    /// Pickup yang jatuh dari peti/guci pecah (Yggdrasil Healthstone & Spartan Ember).
+    #[serde(default)]
+    pub pickups: Vec<PickupSnap>,
+    /// Menandakan Kratos baru saja memasuki Portal/Tangga perpindahan ke Stage berikutnya (`0..=3`).
+    #[serde(default)]
+    pub stage_transition: Option<u8>,
+    /// Menandakan Kratos baru saja bangkit kembali di checkpoint awal stage.
+    #[serde(default)]
+    pub respawn_flash: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SlashFxSnap {
+    pub origin_x: f32,
+    pub origin_y: f32,
+    pub dir_x: f32,
+    pub dir_y: f32,
+    pub radius: f32,
+    pub half_angle_deg: f32,
+    pub combo_step: u8,
+    pub swing_dir: i8,
+    pub life_s: f32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PickupSnap {
+    pub id: u32,
+    pub kind: String,
+    pub x: f32,
+    pub y: f32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct MechanismSnap {
+    pub id: u32,
+    pub kind: String,
+    pub x: f32,
+    pub y: f32,
+    pub active: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RunePickupSnap {
+    pub id: u8,
+    pub name: String,
+    pub x: f32,
+    pub y: f32,
+    pub collected: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct StageBossSnap {
+    pub stage: u8,
+    pub name: String,
+    pub kind: String,
+    pub x: f32,
+    pub y: f32,
+    pub hp: f32,
+    pub max_hp: f32,
+    pub core_open: bool,
+    pub charging: bool,
+    pub telegraph_target: Option<[f32; 2]>,
+    #[serde(default)]
+    pub telegraph_progress: f32,
+    #[serde(default)]
+    pub hit_flash: bool,
+    #[serde(default)]
+    pub facing_x: f32,
+    pub slowed: bool,
+    pub burning: bool,
+    pub stunned: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -56,6 +145,12 @@ pub struct PlayerSnap {
     pub rage: f32,
     pub axe_in_hand: bool,
     pub dashing: bool,
+    #[serde(default)]
+    pub parrying: bool,
+    #[serde(default)]
+    pub combo_step: u8,
+    #[serde(default)]
+    pub spartan_rage: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -94,6 +189,12 @@ pub struct EnemySnap {
     pub burning: bool,
     pub stunned: bool,
     pub alerted: bool,
+    #[serde(default)]
+    pub telegraph_target: Option<[f32; 2]>,
+    #[serde(default)]
+    pub telegraph_progress: f32,
+    #[serde(default)]
+    pub hit_flash: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -107,6 +208,12 @@ pub struct BossSnap {
     pub eigen_shield_active: bool,
     pub shield_matrix: [[f32; 2]; 2],
     pub telegraph_target: Option<[f32; 2]>,
+    #[serde(default)]
+    pub telegraph_progress: f32,
+    #[serde(default)]
+    pub hit_flash: bool,
+    #[serde(default)]
+    pub facing_x: f32,
     pub slowed: bool,
     pub burning: bool,
     pub stunned: bool,

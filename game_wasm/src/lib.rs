@@ -57,12 +57,29 @@ impl RealmEngine {
             "E" => {
                 self.state.cast_e(aim);
             }
-            "MELEE" | "BASIC" | "SPACE" => {
+            "R" => {
+                self.state.cast_r(aim);
+            }
+            "MELEE" | "BASIC" => {
                 self.state.cast_melee(aim);
             }
-            // "R" (Mimir's Eigen-Breaker) diaktifkan penuh saat integrasi `effects.rs` dari branch `zidane`.
+            "PARRY" | "SPACE" => {
+                self.state.cast_parry(aim);
+            }
+            "RAGE" | "X" => {
+                self.state.cast_rage();
+            }
             _ => {}
         }
+        serde_json::to_string(&self.state.snapshot()).expect("RenderSnapshot serializable")
+    }
+
+    pub fn grant_grace(&mut self, seconds: f32) {
+        self.state.grant_grace(seconds);
+    }
+
+    pub fn warp_to_stage(&mut self, stage: u8) -> String {
+        self.state.warp_to_stage(stage);
         serde_json::to_string(&self.state.snapshot()).expect("RenderSnapshot serializable")
     }
 
@@ -80,6 +97,41 @@ impl RealmEngine {
 
     pub fn export_save(&self) -> String {
         serde_json::to_string(&self.state.export_save_dto()).expect("SaveDto serializable")
+    }
+
+    pub fn map_cols(&self) -> usize {
+        arena::COLS
+    }
+
+    pub fn map_rows(&self) -> usize {
+        arena::ROWS
+    }
+
+    /// Mengirim grid peta statis sekali saat inisialisasi agar `renderer.js` menggambar
+    /// ubin yang 100% identik dengan grid tabrakan Rust tanpa duplikasi logika peta.
+    pub fn map_tiles(&self) -> Vec<u8> {
+        let mut out = Vec::with_capacity(arena::COLS * arena::ROWS);
+        for r in 0..arena::ROWS {
+            for c in 0..arena::COLS {
+                let code = match self.state.map[r][c] {
+                    arena::Tile::Snow => 0,
+                    arena::Tile::Ice => 1,
+                    arena::Tile::Wind => 2,
+                    arena::Tile::Wall => 3,
+                    arena::Tile::Pond => 4,
+                    arena::Tile::Lake => 5,
+                    arena::Tile::Causeway => 6,
+                    arena::Tile::Pier => 7,
+                    arena::Tile::Chasm => 8,
+                    arena::Tile::Bridge => 9,
+                    arena::Tile::Stone => 10,
+                    arena::Tile::BossGate => 11,
+                    arena::Tile::GearGate => 12,
+                };
+                out.push(code);
+            }
+        }
+        out
     }
 }
 

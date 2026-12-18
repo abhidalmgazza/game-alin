@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>God of War: Realms of Vector - Dev Arena (Peran 1)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background: #070a12;
+      color: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.65rem;
+      gap: 0.55rem;
+      background: radial-gradient(circle at 50% 20%, #131c31 0%, #070a12 75%);
+    }
+    .topbar, .hudbar {
+      width: min(100%, 1060px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0.8rem;
+      border-radius: 0.5rem;
+      background: linear-gradient(180deg, #161f33 0%, #0e1525 100%);
+      border: 1px solid #785c2a;
+      box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.18), 0 8px 24px rgba(0, 0, 0, 0.45);
+      font-size: 0.81rem;
+    }
+    .viewport-wrap {
+      position: relative;
+      width: min(100%, 1060px);
+      aspect-ratio: 16 / 9;
+      border-radius: 0.55rem;
+      overflow: hidden;
+      border: 2px solid #927035;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.78);
+      background: #050811;
+    }
+    .viewport-wrap > canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      cursor: crosshair;
+    }
+    button, select, input {
+      font: inherit;
+      font-size: 0.77rem;
+      padding: 0.34rem 0.58rem;
+      border-radius: 0.35rem;
+      border: 1px solid #475569;
+      background: #1b2538;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    input[type="number"] { cursor: text; background: #0b1120; border-color: #64748b; }
+    button:hover { border-color: #fbbf24; }
+    button.active { background: #0369a1; border-color: #7dd3fc; }
+    button.gold-btn { background: #b45309; border-color: #fbbf24; font-weight: 700; color: #fef3c7; }
+    button.subtle-btn { background: #1e293b; border-color: #475569; font-size: 0.72rem; color: #cbd5e1; }
+    .skills { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .skill-box {
+      min-width: 6.1rem;
+      padding: 0.34rem 0.52rem;
+      border-radius: 0.38rem;
+      background: #0b1221;
+      border: 1px solid #645334;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.74rem;
+    }
+    .skill-box.rage-ready {
+      border-color: #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+      background: #281018;
+    }
+    .meter {
+      width: 138px;
+      height: 8px;
+      border-radius: 99px;
+      background: #070b13;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .meter > div { height: 100%; transition: width 80ms linear; }
+
+    /* Tactical Pause Backdrop & Mimir Calculation Work Card */
+    .tactical-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 9, 18, 0.76);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 20;
+    }
+    .work-card {
+      width: min(95%, 560px);
+      background: linear-gradient(180deg, #151e32 0%, #0c1322 100%);
+      border: 2px solid #d97706;
+      border-radius: 0.65rem;
+      padding: 0.95rem 1.15rem;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(254, 240, 138, 0.25);
+      font-size: 0.82rem;
+    }
+    .pause-pill {
+      display: inline-block;
+      padding: 0.18rem 0.55rem;
+      border-radius: 99px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.45rem;
+    }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .feedback-msg {
+      margin-top: 0.45rem;
+      min-height: 1.15rem;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.76rem;
+    }
+    .bifrost-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 0.4rem;
+    }
+    #bifrost-graph {
+      width: 176px;
+      height: 140px;
+      background: #080d1a;
+      border: 1px solid #334155;
+      border-radius: 0.4rem;
+      image-rendering: auto;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <strong id="stage-label" style="color:#fef3c7;">Stage 1: Hutan &amp; Lembah Es Helheim</strong>
+      <span id="obj-label" style="color:#94a3b8; margin-left:0.45rem;">Jelajahi labirin hutan, bekukan sungai (Q), &amp; kalahkan Mattugr Helson!</span>
+    </div>
+    <div style="display:flex; gap:0.32rem; flex-wrap:wrap;">
+      <button type="button" data-warp="0">Stage 1: Helheim</button>
+      <button type="button" data-warp="1">Stage 2: Jormungandr</button>
+      <button type="button" data-warp="2">Stage 3: Bifrost</button>
+      <button type="button" data-warp="3">Stage 4: Valhalla</button>
+      <button type="button" id="btn-calc" title="Buka Kartu Pekerjaan Aljabar Linear (F)">F: Kartu Hitung</button>
+      <button type="button" id="btn-sight">Tab: Vector Sight OFF</button>
+      <button type="button" id="btn-fx" class="active">Shader FX: ON</button>
+      <button type="button" id="btn-weather">Cuaca: Cerah</button>
+    </div>
+  </div>
+
+  <div class="viewport-wrap" id="viewport-wrap">
+    <canvas id="game-canvas" tabindex="0"></canvas>
+    <canvas id="gl-canvas" tabindex="0" hidden></canvas>
+
+    <!-- TACTICAL PAUSE: KARTU PEKERJAAN ALJABAR LINEAR MIMIR -->
+    <div id="calc-backdrop" class="tactical-backdrop" hidden>
+      <div class="work-card">
+        <div class="card-header">
+          <div>
+            <span class="pause-pill">⏸ TACTICAL PAUSE AKTIF - KRATOS AMAN DARI SERANGAN</span>
+            <div id="card-title" style="font-size:1rem; font-weight:700; color:#fef3c7;">Kartu Pekerjaan Mimir</div>
+          </div>
+          <button type="button" id="btn-close-card" class="subtle-btn">Esc: Tutup</button>
+        </div>
+
+        <!-- 1. Kartu Stage 2: Tanduk Gjallarhorn (Determinan & SPL 2x2) -->
+        <div id="gjallarhorn-box" hidden>
+          <p style="margin:0.45rem 0; color:#cbd5e1; line-height:1.45;">
+            Untuk membangkitkan <b>Jörmungandr</b> dan menyurutkan air Danau Sembilan, selesaikan sistem resonansi Tanduk Gjallarhorn:
+            <br><code style="color:#fde047;">1·x + 2·y = 0</code> &nbsp;dan&nbsp; <code style="color:#fde047;">2·x - 1·y = 5</code>
+            &nbsp;(Matriks <code>A = [[1, 2], [2, -1]]</code>).
+          </p>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; margin-top:0.55rem;">
+            <label>det(A) = <input id="in-det" type="number" step="0.1" placeholder="?" style="width:4.4rem"></label>
+            <label>x = <input id="in-x" type="number" step="0.1" placeholder="?" style="width:4.2rem"></label>
+            <label>y = <input id="in-y" type="number" step="0.1" placeholder="?" style="width:4.2rem"></label>
+            <button type="button" id="btn-horn" class="gold-btn">Tiup Tanduk!</button>
+            <button type="button" id="btn-horn-demo" class="subtle-btn">Isi Cepat (Demo)</button>
+          </div>
+        </div>
+
+        <!-- 2. Kartu Stage 3: Altar Sinar Bifrost (Basis R^2 & Kombinasi Linear) -->
+        <div id="bifrost-box" hidden>
+          <p style="margin:0.4rem 0; color:#cbd5e1; line-height:1.4;">
+            Pilih <b>2 Batu Rune yang bebas linear</b> (<code>det([a b]) ≠ 0</code>) lalu atur skalar <code>(c₁, c₂)</code> agar kombinasi linear
+            <code style="color:#7dd3fc;">c₁·a + c₂·b = (4, 2)</code> menembak Kristal Jembatan Bifrost:
+          </p>
+          <div class="bifrost-grid">
+            <div style="display:flex; flex-direction:column; gap:0.45rem;">
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <select id="sel-a"></select>
+                <select id="sel-b"></select>
+              </div>
+              <label style="display:flex; align-items:center; gap:0.4rem;">
+                c₁: <input id="in-c1" type="range" min="-3" max="4" step="0.2" value="1.0" style="flex:1">
+                <input id="num-c1" type="number" step="0.2" value="1.0" style="width:4.2rem">
+              </label>
+              <label style="display:flex; align-items:center; gap:0.4rem;">
+                c₂: <input id="in-c2" type="range" min="-3" max="4" step="0.2" value="1.0" style="flex:1">
+                <input id="num-c2" type="number" step="0.2" value="1.0" style="width:4.2rem">
+              </label>
+              <p id="bifrost-preview" style="margin:0; font-family:monospace; font-size:0.75rem; color:#fde047;"></p>
+              <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                <button type="button" id="btn-bifrost" class="gold-btn" style="background:#0284c7; border-color:#7dd3fc;">Bentangkan Jembatan!</button>
+                <button type="button" id="btn-bifrost-demo" class="subtle-btn">Isi Cepat (Demo)</button>
+              </div>
+            </div>
+            <canvas id="bifrost-graph" width="176" height="140"></canvas>
+          </div>
+        </div>
+
+        <!-- 3. Kartu Stage 4: Analisis Vektor Eigen Perisai Sigrun -->
+        <div id="eigen-box" hidden>
+          <p style="margin:0.45rem 0; color:#cbd5e1; line-height:1.45;">
+            Perisai <b>Eigen Aegis</b> Ratu Valkyrie Sigrun dibentuk oleh matriks transformasi
+            <code style="color:#fde047;">A = [[4, 1], [2, 3]]</code>.
+            Masukkan nilai eigen <code>λ</code> dan salah satu vektor eigen tak-nol <code>v = (v₁, v₂)</code> yang memenuhi <code>A·v = λ·v</code> untuk mengunci sasaran <b>Eigen-Breaker (R)</b>:
+          </p>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center; margin-top:0.55rem;">
+            <label>λ = <input id="in-lambda" type="number" step="0.5" placeholder="?" style="width:4rem"></label>
+            <label>v₁ = <input id="in-v1" type="number" step="0.5" placeholder="?" style="width:4rem"></label>
+            <label>v₂ = <input id="in-v2" type="number" step="0.5" placeholder="?" style="width:4rem"></label>
+            <button type="button" id="btn-eigen-lock" class="gold-btn">Kunci Sumbu &amp; Hantam R!</button>
+            <button type="button" id="btn-eigen-demo" class="subtle-btn">Isi Cepat (Demo)</button>
+          </div>
+        </div>
+
+        <div id="calc-feedback" class="feedback-msg"></div>
+      </div>
+    </div>
+
+    <!-- KARTU KEMENANGAN AKHIR VALHALLA -->
+    <div id="victory-backdrop" class="tactical-backdrop" hidden>
+      <div class="work-card" style="text-align:center; border-color:#fde047;">
+        <span class="pause-pill" style="border-color:#34d399; color:#6ee7b7; background:rgba(16,185,129,0.18);">★ VALHALLA DITAKLUKKAN ★</span>
+        <h2 style="margin:0.2rem 0 0.45rem; color:#fef08a;">Valkyrie Queen Sigrun Dikalahkan!</h2>
+        <p style="margin:0.35rem 0 0.75rem; color:#cbd5e1; line-height:1.5;">
+          Kratos dan Atreus berhasil menembus ke-4 Realm, membangkitkan Jörmungandr, membentangkan Jembatan Bifrost, dan menghancurkan perisai <i>Eigen Aegis</i> menuju puncak tertinggi untuk menaburkan abu Faye.
+        </p>
+        <p id="victory-stats" style="font-family:monospace; color:#7dd3fc; margin-bottom:0.85rem;"></p>
+        <div style="display:flex; gap:0.6rem; justify-content:center;">
+          <button type="button" id="btn-keep-playing" class="subtle-btn">Lanjut Jelajah Arena</button>
+          <button type="button" id="btn-restart-run" class="gold-btn">Mulai Ulang dari Stage 1</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hudbar">
+    <div style="display:flex; flex-direction:column; gap:0.26rem;">
+      <div style="display:flex; align-items:center; gap:0.55rem; font-family:monospace; flex-wrap:wrap;">
+        <span id="hp-text">HP 100/100</span>
+        <div class="meter"><div id="hp-fill" style="background:#22c55e; width:100%"></div></div>
+        <span id="rage-text" style="color:#f87171;">Rage 0/100</span>
+        <div class="meter" style="width:105px;"><div id="rage-fill" style="background:linear-gradient(90deg,#dc2626,#f59e0b); width:0%"></div></div>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.5rem; font-family:monospace; color:#fbbf24;">
+        <span id="rune-text">Rune: 0/4</span>
+        <span id="mimir-text" style="color:#94a3b8;">WASD Gerak | Shift Dash | Space Parry | Klik Kiri Kombo | X Spartan Rage | F Kartu Hitung</span>
+      </div>
+    </div>
+
+    <div class="skills">
+      <div class="skill-box"><b style="color:#38bdf8">Q</b> Kapak <span id="cd-0">Siap</span></div>
+      <div class="skill-box"><b style="color:#fb923c">W</b> Api <span id="cd-1">KlikKanan</span></div>
+      <div class="skill-box"><b style="color:#c084fc">E</b> Prisma <span id="cd-2">Siap</span></div>
+      <div class="skill-box"><b style="color:#fde047">R</b> Eigen <span id="cd-3">Siap</span></div>
+      <div class="skill-box" id="box-rage"><b style="color:#ef4444">X</b> Rage <span id="cd-rage">0%</span></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import init, { RealmEngine } from './pkg/game_wasm.js?v=polish5';
+    import { ArenaRenderer } from './renderer.js?v=polish5';
+    import { createPostFX } from './webgl-fx.js?v=polish5';
+
+    const STAGE_NAMES = [
+      ['Stage 1: Hutan & Lembah Es Helheim', 'Jelajahi labirin hutan ke utara, bakar Hel-Bramble (W), bekukan sungai (Q), & kalahkan Mattugr Helson!'],
+      ['Stage 2: Pesisir & Danau Sembilan', 'Susuri tebing utara ke Roda Gigi (Q), tekan F di Gjallarhorn (Pause Hitung), & kalahkan Frost Ancient (E)!'],
+      ['Stage 3: Pulau Melayang Bifrost', 'Ambil Rune ke-4 di pulau selatan, tekan F di Altar Bifrost (Pause Hitung), lalu kalahkan Svartáljofurr!'],
+      ['Stage 4: Benteng & Koloseum Valhalla', 'Tembus koridor kembar Einherjar, tekan Tab/F saat Sigrun menyalakan Eigen Aegis, & hantam dengan R!'],
+    ];
+    const WEATHERS = ['Cerah Midgard', 'Kabut Niflheim (FOV 70%)', 'Badai Fimbulwinter'];
+    const RUNES = [
+      { id: 0, label: 'Rune Ansuz (2, -1)', x: 2, y: -1 },
+      { id: 1, label: 'Rune Isa (-4, 2)', x: -4, y: 2 },
+      { id: 2, label: 'Rune Raidho (2, 1)', x: 2, y: 1 },
+      { id: 3, label: 'Rune Kenaz (1, 2)', x: 1, y: 2 },
+    ];
+
+    await init();
+    const canvas = document.getElementById('game-canvas');
+    const glCanvas = document.getElementById('gl-canvas');
+    const viewportWrap = document.getElementById('viewport-wrap');
+    const calcBackdrop = document.getElementById('calc-backdrop');
+    const victoryBackdrop = document.getElementById('victory-backdrop');
+    const feedbackEl = document.getElementById('calc-feedback');
+
+    const renderer = new ArenaRenderer(canvas, './sprites', { cacheBust: 'polish5' });
+    const postFX = createPostFX(canvas, glCanvas);
+    if (!postFX.enabled) {
+      const fxBtn = document.getElementById('btn-fx');
+      fxBtn.textContent = 'Shader FX: OFF (Fallback)';
+      fxBtn.classList.remove('active');
+    }
+
+    let engine = new RealmEngine(64, 352, 0, false, false, 0);
+    renderer.setMap(engine.map_cols(), engine.map_rows(), engine.map_tiles());
+
+    let keys = new Set();
+    let mouseLeftDown = false;
+    let aimWorld = { x: 140, y: 352 };
+    let lastClient = { x: 0, y: 0, valid: false };
+    let vectorSight = false;
+    let weather = 0;
+    let snapshot = JSON.parse(engine.tick(0.016, 0, aimWorld.x, aimWorld.y));
+    let hitstopUntil = 0;
+    let runStartMs = performance.now();
+    let activePlayMs = 0;
+    let victoryShown = false;
+
+    const isTacticalPaused = () => !calcBackdrop.hidden || !victoryBackdrop.hidden;
+
+    // Populate Bifrost dropdowns + live 2D vector mini-canvas
+    const selA = document.getElementById('sel-a');
+    const selB = document.getElementById('sel-b');
+    const inC1 = document.getElementById('in-c1');
+    const inC2 = document.getElementById('in-c2');
+    const numC1 = document.getElementById('num-c1');
+    const numC2 = document.getElementById('num-c2');
+    const graphCanvas = document.getElementById('bifrost-graph');
+    const gctx = graphCanvas.getContext('2d');
+
+    RUNES.forEach((r, idx) => {
+      selA.add(new Option(r.label, idx));
+      selB.add(new Option(r.label, idx));
+    });
+    selA.value = '0';
+    selB.value = '3';
+
+    function drawBifrostVectorGraph(a, b, c1, c2, rx, ry, det) {
+      const w = graphCanvas.width, h = graphCanvas.height;
+      const ox = 56, oy = 96, sc = 16;
+      gctx.clearRect(0, 0, w, h);
+      gctx.strokeStyle = '#1e293b';
+      gctx.lineWidth = 1;
+      for (let gx = -3; gx <= 7; gx++) {
+        gctx.beginPath(); gctx.moveTo(ox + gx * sc, 0); gctx.lineTo(ox + gx * sc, h); gctx.stroke();
+      }
+      for (let gy = -4; gy <= 5; gy++) {
+        gctx.beginPath(); gctx.moveTo(0, oy - gy * sc); gctx.lineTo(w, oy - gy * sc); gctx.stroke();
+      }
+      gctx.strokeStyle = '#475569';
+      gctx.beginPath(); gctx.moveTo(0, oy); gctx.lineTo(w, oy); gctx.moveTo(ox, 0); gctx.lineTo(ox, h); gctx.stroke();
+
+      const vec = (x1, y1, x2, y2, col, lw = 2) => {
+        const sx1 = ox + x1 * sc, sy1 = oy - y1 * sc;
+        const sx2 = ox + x2 * sc, sy2 = oy - y2 * sc;
+        gctx.strokeStyle = col; gctx.lineWidth = lw;
+        gctx.beginPath(); gctx.moveTo(sx1, sy1); gctx.lineTo(sx2, sy2); gctx.stroke();
+        gctx.fillStyle = col;
+        gctx.beginPath(); gctx.arc(sx2, sy2, 2.6, 0, Math.PI * 2); gctx.fill();
+      };
+      // Target (4, 2)
+      const tx = ox + 4 * sc, ty = oy - 2 * sc;
+      gctx.strokeStyle = '#34d399'; gctx.lineWidth = 1.6;
+      gctx.strokeRect(tx - 4, ty - 4, 8, 8);
+      // c1*a, tip-to-tail + c2*b, and resultant r
+      vec(0, 0, c1 * a.x, c1 * a.y, '#38bdf8', 1.8);
+      vec(c1 * a.x, c1 * a.y, rx, ry, '#c084fc', 1.8);
+      vec(0, 0, rx, ry, det === 0 ? '#ef4444' : '#fde047', 2.2);
+    }
+
+    function updateBifrostPreview(fromNumber = false) {
+      if (fromNumber) {
+        inC1.value = numC1.value;
+        inC2.value = numC2.value;
+      } else {
+        numC1.value = inC1.value;
+        numC2.value = inC2.value;
+      }
+      const a = RUNES[Number(selA.value)], b = RUNES[Number(selB.value)];
+      const c1 = Number(numC1.value) || 0;
+      const c2 = Number(numC2.value) || 0;
+      const rx = c1 * a.x + c2 * b.x;
+      const ry = c1 * a.y + c2 * b.y;
+      const det = a.x * b.y - b.x * a.y;
+      const status = det === 0 ? '⚠ KOLINEAR (det=0, bukan basis!)' : `det=${det} (Bebas Linear)`;
+      document.getElementById('bifrost-preview').textContent =
+        `Hasil=(${rx.toFixed(2)}, ${ry.toFixed(2)}) | Target=(4.00, 2.00) | ${status}`;
+      drawBifrostVectorGraph(a, b, c1, c2, rx, ry, det);
+    }
+    selA.addEventListener('input', () => updateBifrostPreview(false));
+    selB.addEventListener('input', () => updateBifrostPreview(false));
+    inC1.addEventListener('input', () => updateBifrostPreview(false));
+    inC2.addEventListener('input', () => updateBifrostPreview(false));
+    numC1.addEventListener('input', () => updateBifrostPreview(true));
+    numC2.addEventListener('input', () => updateBifrostPreview(true));
+    updateBifrostPreview(false);
+
+    function openCalcCard() {
+      const hornBox = document.getElementById('gjallarhorn-box');
+      const bifBox = document.getElementById('bifrost-box');
+      const eigBox = document.getElementById('eigen-box');
+      const titleEl = document.getElementById('card-title');
+      hornBox.hidden = true; bifBox.hidden = true; eigBox.hidden = true;
+      feedbackEl.textContent = '';
+
+      const st = snapshot.stage_index;
+      if (st === 1) {
+        titleEl.textContent = 'Kartu Pekerjaan Stage 2: Resonansi Tanduk Gjallarhorn';
+        hornBox.hidden = false;
+      } else if (st === 2) {
+        titleEl.textContent = 'Kartu Pekerjaan Stage 3: Kombinasi Linear & Basis Sinar Bifrost';
+        bifBox.hidden = false;
+        updateBifrostPreview(true);
+      } else if (st === 3) {
+        titleEl.textContent = 'Kartu Pekerjaan Stage 4: Analisis Vektor Eigen Perisai Sigrun';
+        eigBox.hidden = false;
+      } else {
+        titleEl.textContent = 'Catatan Mimir - Stage 1 (Vektor & Proyeksi Ortogonal)';
+        feedbackEl.style.color = '#7dd3fc';
+        feedbackEl.textContent = 'Di Stage 1, lempar Kapak (Q) untuk membekukan Sungai Helheim & dorong Boss Troll ke dinding dengan Api (Klik Kanan / C) untuk memicu Wall-Slam Stun!';
+      }
+      keys.clear();
+      mouseLeftDown = false;
+      calcBackdrop.hidden = false;
+    }
+
+    function closeCalcCard() {
+      if (calcBackdrop.hidden) return;
+      calcBackdrop.hidden = true;
+      keys.clear();
+      mouseLeftDown = false;
+      engine.grant_grace(0.6);
+    }
+
+    document.getElementById('btn-calc').addEventListener('click', () => {
+      if (!calcBackdrop.hidden) closeCalcCard();
+      else openCalcCard();
+    });
+    document.getElementById('btn-close-card').addEventListener('click', closeCalcCard);
+
+    // Demo quick-fill helpers + verification actions
+    document.getElementById('btn-horn-demo').addEventListener('click', () => {
+      document.getElementById('in-det').value = '-5';
+      document.getElementById('in-x').value = '2';
+      document.getElementById('in-y').value = '-1';
+      feedbackEl.style.color = '#fde047';
+      feedbackEl.textContent = 'det(A) = (1)(-1) - (2)(2) = -5; solusi SPL: x = 2, y = -1.';
+    });
+    document.getElementById('btn-horn').addEventListener('click', () => {
+      const det = Number(document.getElementById('in-det').value);
+      const x = Number(document.getElementById('in-x').value);
+      const y = Number(document.getElementById('in-y').value);
+      if (engine.calibrate_forge(det, x, y)) {
+        closeCalcCard();
+        snapshot = JSON.parse(engine.tick(0.016, 0, aimWorld.x, aimWorld.y));
+      } else {
+        feedbackEl.style.color = '#f87171';
+        feedbackEl.textContent = 'Belum tepat! Ingat det([[a,b],[c,d]]) = ad - bc, lalu substitusi ke x + 2y = 0 dan 2x - y = 5.';
+      }
+    });
+
+    document.getElementById('btn-bifrost-demo').addEventListener('click', () => {
+      selA.value = '0';
+      selB.value = '3';
+      numC1.value = '1.2';
+      numC2.value = '1.6';
+      updateBifrostPreview(true);
+      feedbackEl.style.color = '#7dd3fc';
+      feedbackEl.textContent = '1.2·(2, -1) + 1.6·(1, 2) = (2.4 + 1.6, -1.2 + 3.2) = (4.0, 2.0)!';
+    });
+    document.getElementById('btn-bifrost').addEventListener('click', () => {
+      const a = Number(selA.value), b = Number(selB.value);
+      const c1 = Number(numC1.value), c2 = Number(numC2.value);
+      const needMask = (1 << a) | (1 << b);
+      if ((snapshot.runes_mask & needMask) !== needMask) {
+        feedbackEl.style.color = '#fbbf24';
+        feedbackEl.textContent = 'Kamu belum memungut salah satu Batu Rune yang dipilih! Jelajahi pulau selatan atau pilih pasangan Rune yang sudah kamu miliki.';
+        return;
+      }
+      if (engine.calibrate_bifrost(a, b, c1, c2)) {
+        closeCalcCard();
+        snapshot = JSON.parse(engine.tick(0.016, 0, aimWorld.x, aimWorld.y));
+      } else {
+        feedbackEl.style.color = '#f87171';
+        feedbackEl.textContent = 'Sinar belum mengenai (4, 2) atau kedua Rune masih kolinear (det = 0)!';
+      }
+    });
+
+    document.getElementById('btn-eigen-demo').addEventListener('click', () => {
+      document.getElementById('in-lambda').value = '5';
+      document.getElementById('in-v1').value = '1';
+      document.getElementById('in-v2').value = '1';
+      feedbackEl.style.color = '#fde047';
+      feedbackEl.textContent = 'Untuk λ₁ = 5: [[4,1],[2,3]]·(1,1) = (5,5) = 5·(1,1) (atau λ₂ = 2 dengan v = (1,-2)).';
+    });
+    document.getElementById('btn-eigen-lock').addEventListener('click', () => {
+      const lam = Number(document.getElementById('in-lambda').value);
+      const v1 = Number(document.getElementById('in-v1').value);
+      const v2 = Number(document.getElementById('in-v2').value);
+      const norm = Math.hypot(v1, v2);
+      if (!Number.isFinite(lam) || norm < 0.05) {
+        feedbackEl.style.color = '#f87171';
+        feedbackEl.textContent = 'Vektor eigen tidak boleh vektor nol (0, 0)!';
+        return;
+      }
+      const av1 = 4 * v1 + 1 * v2;
+      const av2 = 2 * v1 + 3 * v2;
+      const err = Math.hypot(av1 - lam * v1, av2 - lam * v2);
+      if (err > 0.08) {
+        feedbackEl.style.color = '#f87171';
+        feedbackEl.textContent = `A·v = (${av1.toFixed(1)}, ${av2.toFixed(1)}) belum sama dengan λ·v = (${(lam * v1).toFixed(1)}, ${(lam * v2).toFixed(1)}). Cek det(A - λI) = (4-λ)(3-λ) - 2 = 0!`;
+        return;
+      }
+      // Valid eigenvector! Align Kratos's aim straight along (v1, v2), unpause, and fire Eigen-Breaker R!
+      const ux = v1 / norm, uy = v2 / norm;
+      aimWorld = { x: snapshot.player.x + ux * 90, y: snapshot.player.y + uy * 90 };
+      closeCalcCard();
+      snapshot = JSON.parse(engine.tick(0.016, 0, aimWorld.x, aimWorld.y));
+      snapshot = JSON.parse(engine.cast_skill('R', aimWorld.x, aimWorld.y));
+    });
+
+    document.getElementById('btn-keep-playing').addEventListener('click', () => {
+      victoryBackdrop.hidden = true;
+      engine.grant_grace(0.8);
+    });
+    document.getElementById('btn-restart-run').addEventListener('click', () => {
+      engine = new RealmEngine(64, 352, 0, false, false, weather);
+      renderer.setMap(engine.map_cols(), engine.map_rows(), engine.map_tiles());
+      victoryShown = false;
+      activePlayMs = 0;
+      runStartMs = performance.now();
+      victoryBackdrop.hidden = true;
+      snapshot = JSON.parse(engine.tick(0.016, 0, 140, 352));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape') {
+        if (!calcBackdrop.hidden) { closeCalcCard(); return; }
+        if (!victoryBackdrop.hidden) { victoryBackdrop.hidden = true; return; }
+      }
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'KeyF' && !e.repeat) {
+        if (!calcBackdrop.hidden) closeCalcCard();
+        else openCalcCard();
+        return;
+      }
+      if (isTacticalPaused()) return;
+
+      if (e.code === 'Tab') {
+        e.preventDefault();
+        vectorSight = !vectorSight;
+        const btn = document.getElementById('btn-sight');
+        btn.textContent = `Tab: Vector Sight ${vectorSight ? 'ON' : 'OFF'}`;
+        btn.classList.toggle('active', vectorSight);
+        return;
+      }
+      keys.add(e.code);
+
+      if (!e.repeat) {
+        if (e.code === 'KeyQ') snapshot = JSON.parse(engine.cast_skill('Q', aimWorld.x, aimWorld.y));
+        else if (e.code === 'KeyC' || e.code === 'Digit2') snapshot = JSON.parse(engine.cast_skill('W', aimWorld.x, aimWorld.y));
+        else if (e.code === 'KeyE') snapshot = JSON.parse(engine.cast_skill('E', aimWorld.x, aimWorld.y));
+        else if (e.code === 'KeyR') snapshot = JSON.parse(engine.cast_skill('R', aimWorld.x, aimWorld.y));
+        else if (e.code === 'KeyX') snapshot = JSON.parse(engine.cast_skill('RAGE', aimWorld.x, aimWorld.y));
+        else if (e.code === 'Space') {
+          e.preventDefault();
+          snapshot = JSON.parse(engine.cast_skill('PARRY', aimWorld.x, aimWorld.y));
+        } else if (e.altKey && ['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
+          snapshot = JSON.parse(engine.warp_to_stage(Number(e.code.slice(-1)) - 1));
+        }
+      }
+    });
+    window.addEventListener('keyup', (e) => keys.delete(e.code));
+
+    viewportWrap.addEventListener('mousemove', (e) => {
+      if (isTacticalPaused()) return;
+      lastClient = { x: e.clientX, y: e.clientY, valid: true };
+      aimWorld = renderer.screenToWorld(e.clientX, e.clientY);
+    });
+    viewportWrap.addEventListener('mousedown', (e) => {
+      if (isTacticalPaused()) return;
+      aimWorld = renderer.screenToWorld(e.clientX, e.clientY);
+      if (e.button === 0) {
+        mouseLeftDown = true;
+        snapshot = JSON.parse(engine.cast_skill('MELEE', aimWorld.x, aimWorld.y));
+      } else if (e.button === 2) {
+        snapshot = JSON.parse(engine.cast_skill('W', aimWorld.x, aimWorld.y));
+      }
+    });
+    window.addEventListener('mouseup', (e) => {
+      if (e.button === 0) mouseLeftDown = false;
+    });
+    window.addEventListener('blur', () => {
+      mouseLeftDown = false;
+      keys.clear();
+    });
+    viewportWrap.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    document.getElementById('btn-fx').addEventListener('click', (e) => {
+      postFX.setEnabled(!postFX.enabled);
+      e.currentTarget.textContent = `Shader FX: ${postFX.enabled ? 'ON' : 'OFF'}`;
+      e.currentTarget.classList.toggle('active', postFX.enabled);
+    });
+    document.querySelectorAll('[data-warp]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeCalcCard();
+        victoryBackdrop.hidden = true;
+        snapshot = JSON.parse(engine.warp_to_stage(Number(btn.dataset.warp)));
+      });
+    });
+    document.getElementById('btn-sight').addEventListener('click', (e) => {
+      vectorSight = !vectorSight;
+      e.currentTarget.textContent = `Tab: Vector Sight ${vectorSight ? 'ON' : 'OFF'}`;
+      e.currentTarget.classList.toggle('active', vectorSight);
+    });
+    document.getElementById('btn-weather').addEventListener('click', (e) => {
+      weather = (weather + 1) % 3;
+      engine.set_weather(weather);
+      e.currentTarget.textContent = `Cuaca: ${WEATHERS[weather]}`;
+    });
+    document.getElementById('box-rage').addEventListener('click', () => {
+      if (!isTacticalPaused()) snapshot = JSON.parse(engine.cast_skill('RAGE', aimWorld.x, aimWorld.y));
+    });
+
+    let prev = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+
+      if (!isTacticalPaused()) {
+        activePlayMs += dt * 1000;
+        if (lastClient.valid) aimWorld = renderer.screenToWorld(lastClient.x, lastClient.y);
+
+        if (now >= hitstopUntil) {
+          let mask = 0;
+          if (keys.has('KeyW') || keys.has('ArrowUp')) mask |= 1;
+          if (keys.has('KeyS') || keys.has('ArrowDown')) mask |= 2;
+          if (keys.has('KeyA') || keys.has('ArrowLeft')) mask |= 4;
+          if (keys.has('KeyD') || keys.has('ArrowRight')) mask |= 8;
+          if (keys.has('ShiftLeft') || keys.has('ShiftRight')) mask |= 16;
+
+          if (mouseLeftDown) {
+            snapshot = JSON.parse(engine.cast_skill('MELEE', aimWorld.x, aimWorld.y));
+          }
+          snapshot = JSON.parse(engine.tick(dt, mask, aimWorld.x, aimWorld.y));
+          if (snapshot.fx?.hitstop_ms > 0) hitstopUntil = now + snapshot.fx.hitstop_ms;
+        }
+
+        if (!victoryShown && (snapshot.boss_cleared_mask & 0b1000) !== 0) {
+          victoryShown = true;
+          const secs = (activePlayMs / 1000).toFixed(1);
+          document.getElementById('victory-stats').textContent =
+            `Waktu Tempur Aktif: ${secs}s | Max HP: ${Math.round(snapshot.player.max_hp)} | Kapak Eitr: ${snapshot.weapon_upgraded ? 'Aktif' : 'Standar'}`;
+          victoryBackdrop.hidden = false;
+        }
+      }
+
+      renderer.render(snapshot, { vectorSight, timeMs: now });
+      postFX.render(renderer.getFxUniforms(snapshot));
+
+      // Update HUD
+      const [stTitle, stDesc] = STAGE_NAMES[snapshot.stage_index] || STAGE_NAMES[0];
+      document.getElementById('stage-label').textContent = stTitle;
+      document.getElementById('obj-label').textContent = stDesc;
+      document.getElementById('hp-text').textContent =
+        `HP ${Math.round(snapshot.player.hp)}/${Math.round(snapshot.player.max_hp)}`;
+      document.getElementById('hp-fill').style.width =
+        `${Math.max(0, (snapshot.player.hp / snapshot.player.max_hp) * 100)}%`;
+
+      const ragePct = Math.max(0, Math.min(100, Math.round(snapshot.player.rage)));
+      document.getElementById('rage-text').textContent = snapshot.player.spartan_rage
+        ? `🔥 RAGE AKTIF!`
+        : `Rage ${ragePct}/100`;
+      document.getElementById('rage-fill').style.width = `${ragePct}%`;
+      const rageBox = document.getElementById('box-rage');
+      rageBox.classList.toggle('rage-ready', ragePct >= 50 || Boolean(snapshot.player.spartan_rage));
+      document.getElementById('cd-rage').textContent = snapshot.player.spartan_rage
+        ? 'AKTIF'
+        : (ragePct >= 50 ? 'TEKAN X!' : `${ragePct}%`);
+
+      let runeCount = 0;
+      for (let i = 0; i < 4; i++) if (snapshot.runes_mask & (1 << i)) runeCount++;
+      document.getElementById('rune-text').textContent =
+        `Rune: ${runeCount}/4 ${snapshot.weapon_upgraded ? '| ★ Eitr Imbued' : ''}`;
+      document.getElementById('mimir-text').textContent = snapshot.boss?.eigen_shield_active
+        ? '⚠ EIGEN AEGIS AKTIF! Tekan F (Kartu Hitung Pause) atau Tab + R sepanjang Vektor Eigen!'
+        : (snapshot.boss
+            ? `Mimir Px: ${Math.round(snapshot.boss.markov_next_attack_prob * 100)}% Dive | Space Parry | X Spartan Rage`
+            : 'WASD Gerak | Shift Dash | Space Parry | Klik Kiri Kombo | Klik Kanan Api | X Rage | F Kartu Hitung (Pause)');
+
+      const labels = [
+        snapshot.axe_pinned ? 'Cabut!' : (snapshot.player.axe_in_hand ? 'Siap' : 'Terbang'),
+        'KlikKanan',
+        'Siap',
+        'Siap',
+      ];
+      snapshot.cooldowns.forEach((cd, i) => {
+        document.getElementById(`cd-${i}`).textContent = cd > 0.05 ? `${cd.toFixed(1)}s` : labels[i];
+      });
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

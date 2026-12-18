@@ -312,7 +312,7 @@ Expected: FAIL.
 
 - [x] **Step 3: Implement `arena.rs` and `#[wasm_bindgen]` methods in `lib.rs`**
 
-Build the `64x32` 4-Stage grid (Cols `0..=15` Stage 1 Helheim Ice/Wind/Walls + 2 Draugr FOV scouts + Runes 0-1; Cols `16..=31` Stage 2 Lake of Nine / Jörmungandr Pier + Gjallarhorn Horn + sunken causeway unlocked when `serpent_summoned == true` + *Eitr Imbued* axe upgrade + Rune 2; Cols `32..=47` Stage 3 Bifrost Chasm + Altar + Rune 3; Cols `48..=63` Stage 4 Valhalla Boss Pit + Valkyrie Queen). Ensure `axe_in_hand == false` switches basic attack to short-range `Shield Bash` knockback until boomerang axe reaches `< 14px` of Kratos.
+Build the `240x44` 4-Stage grid (`60x44` per stage: Stage 1 Helheim Ice/Wind/Walls + Draugr FOV scouts + Gear Pinning/Hel-Bramble/Nornir + *Mattugr Helson* Frost Troll Boss; Stage 2 Lake of Nine / Jörmungandr Pier + Gjallarhorn Horn + sunken causeway unlocked when `serpent_summoned == true` + *Eitr Imbued* axe upgrade + *Frost Ancient* Boss; Stage 3 Bifrost Chasm + Altar + *Svartáljofurr* Dark Elf Boss; Stage 4 Valhalla Boss Pit + *Valkyrie Queen Sigrun*). Ensure `axe_in_hand == false` switches basic attack to short-range `Shield Bash` knockback until boomerang axe reaches `< 14px` of Kratos, and expose `map_cols`, `map_rows`, `map_tiles`, and `warp_to_stage` on `RealmEngine`.
 
 - [x] **Step 4: Run `cargo test` and test WASM compilation**
 
@@ -392,10 +392,10 @@ git commit -m "feat(server): add Axum Argon2id auth, unified SQLite persistence,
 - Consumes: `RenderSnapshot` JSON/object returned by `RealmEngine::tick`
 - Produces: `export class ArenaRenderer` with `render(snapshot, options)` (`options.vectorSight: boolean`), `screenToWorld(clientX, clientY) -> { x, y }`
 
-- [ ] **Step 1: Create crisp Norse pixel-art `.png` sprites in `god-of-war-tubes/public/sprites/` and implement `ArenaRenderer` in `renderer.js`**
+- [x] **Step 1: Create crisp Norse pixel-art `.png` sprites in `god-of-war-tubes/public/sprites/` and implement `ArenaRenderer` in `renderer.js`**
 
 Include:
-- Scrolling `320x180` logical pixel-art viewport (`image-rendering: pixelated`) over the `1024x512` (`64x32` tile) 4-Stage world with **distinct per-stage biome scenery & living props**:
+- Scrolling `480x270` logical 16:9 pixel-art viewport (`image-rendering: pixelated`) over the `3840x704` (`240x44` tile = `60x44` per stage) 4-Stage world with **distinct per-stage biome scenery, GoW mechanisms (Gear Pinning, Hel-Bramble, Nornir Chests), & 4 Stage Bosses** (*Mattugr Helson*, *Frost Ancient*, *Svartáljofurr*, *Valkyrie Queen Sigrun*):
   - *Stage 1 (Helheim):* Cracked ice lake detail, frost pines, glowing ice crystal clusters, flickering blue Helheim torches, wind-blown snow streaks, and destructible ice pillars/crates that shatter into debris particles on `Q` or `Wall-Slam` impact.
   - *Stage 2 (Lake of Nine - Jörmungandr):* Deep dark lake water with a massive shadowy serpent silhouette gliding beneath the surface before summoning; wooden pier, golden Tyr's Temple spire, and Gjallarhorn horn pedestal; rising cinematic camera tremor + colossal bearded/scaled **Jörmungandr head sprite** (`64x64`+) with glowing golden eyes breathing gently beside the pier once summoned, lowering the water level to reveal the sunken stone causeway and adding green-cyan *Eitr Imbued* glow particles to the Leviathan Axe.
   - *Stage 3 (Bifrost Chasm):* Cosmic chasm starfield depth + floating rock silhouettes below the cliff edge, engraved Rune Altar circle, pulsing crystal receptor, and animated Bifrost energy bridge.
@@ -404,7 +404,7 @@ Include:
 - 2D canvas `ctx.transform(1, 0, shearX, squashY, px, py)` matrix animation + translucent crimson/frost dash afterimages and `50ms` hitstop / screen-shake offset.
 - `Tab` **Mimir's Vector Sight** layer: draws velocity arrows $\mathbf{v}$, dot-product cone boundaries ($\pm 35^\circ$), wall normal projection vector $\text{proj}_{\mathbf{n}}\mathbf{v}$, live Eigen aiming rays ($\mathbf{v}$ in cyan vs $A\mathbf{v}$ in gold, pulsing bright gold when locked on!), and Boss Markov transition badge.
 
-- [ ] **Step 2: Smoke-check module syntax & asset loading**
+- [x] **Step 2: Smoke-check module syntax & asset loading**
 
 Verify `renderer.js` imports cleanly as an ES module with zero hardcoded external CDN images.
 
@@ -426,13 +426,13 @@ git commit -m "feat(render): add 3-zone pixel-art Canvas2D renderer, detached ax
 - Consumes: source 2D `<canvas>` + active FX uniforms `{ lights, prismCenter, prismRadius, shockwaveCenter, shockwaveTime, weather }`
 - Produces: `export function createPostFX(sourceCanvas, glCanvas)` returning `{ enabled: boolean, setEnabled(on: boolean), render(fxUniforms) }`
 
-- [ ] **Step 1: Implement `webgl-fx.js` (~80 lines GLSL WebGL2 post-processor + graceful fallback)**
+- [x] **Step 1: Implement `webgl-fx.js` (~80 lines GLSL WebGL2 post-processor + graceful fallback)**
 
 - Upload `sourceCanvas` via `gl.texImage2D`.
 - Fragment shader applies: (a) threshold bloom on Bifrost/fire/ice highlights, (b) dynamic radial point-light tint around Kratos's axe/flame cone, (c) `mat2` UV swirl/refraction inside `prismRadius` (`E`), and (d) expanding radial UV shockwave ring when `shockwaveTime > 0` (`R` Eigen-Break).
 - Fallback rule (Review Focus #5): If `!gl` or `setEnabled(false)`, hide `glCanvas` (`glCanvas.hidden = true`) and show `sourceCanvas` (`sourceCanvas.hidden = false`) without throwing.
 
-- [ ] **Step 2: Verify `setEnabled(false)` and null-WebGL2 fallback path**
+- [x] **Step 2: Verify `setEnabled(false)` and null-WebGL2 fallback path**
 
 Test toggling `setEnabled(false)` -> `setEnabled(true)` and passing a mock canvas whose `getContext('webgl2')` returns `null` to confirm zero exceptions.
 

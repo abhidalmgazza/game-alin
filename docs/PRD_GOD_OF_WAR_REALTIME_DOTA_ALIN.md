@@ -86,23 +86,28 @@ Agar game ini layak dipamerkan di portofolio *Software Engineering* tanpa memben
 
 ---
 
-## 4. Desain Dunia, Dekorasi & Elemen Hidup di 4 Stage (`64 x 32` Tile Kontinu)
+## 4. Desain Dunia Luas (`240 x 44` Tile), Mekanik Lingkungan & 4 Boss Tiap Stage
 
-Satu dunia kontinu `1024 x 512` piksel (`64 x 32` ubin) dengan kamera *scrolling* (`320x180` piksel logis, `image-rendering: pixelated`). Setiap stage memiliki lebar `16` kolom dengan biome, dekorasi berlapis, pencahayaan WebGL2, dan momen sinematik tersendiri:
+Satu dunia kontinu `3840 x 704` piksel (`240 x 44` ubin, **masing-masing Stage seluas `60 x 44` ubin** untuk durasi bermain **3 sampai 4 menit per stage**) dengan kamera *scrolling* (`320x180` piksel logis, `image-rendering: pixelated`) serta fitur pintasan *Stage Warp* (`Alt+1..4`) untuk kemudahan demo presentasi.
 
-1. **Stage 1 (Kolom `0..=15`) - Lembah Es Helheim:**
-   - *Mekanik & Objektif:* Lantai es licin, hembusan angin badai, tebing batu (*wall-sliding*), patroli Draugr, dan **2 Batu Rune Vektor** pertama.
-   - *Dekorasi & Elemen Hidup:* Pohon pinus beku (*frost pines*), gugusan kristal es bercahaya biru, retakan permukaan danau beku, obor api biru Helheim yang berkelip, partikel salju miring mengikuti vektor angin, serta **pilar es & peti kayu yang hancur berkeping** saat terhantam kapak `Q` atau *Wall-Slam*.
-2. **Stage 2 (Kolom `16..=31`) - Danau Sembilan: Pertemuan Jörmungandr (*Lake of Nine*):**
-   - *Mekanik & Momen Ikonik Lore God of War:* Kratos tiba di dermaga batu Danau Sembilan yang jalannya masih terendam air dalam. Saat Kratos menyelaraskan **Tanduk Gjallarhorn** (kalibrasi resonansi matriks/SPL $2\times 2$ Starter 4) dan melempar kapaknya ke danau, terdengar gemuruh *sub-bass*, layar bergetar, riak air WebGL2 membesar, dan **kepala raksasa Jörmungandr (Sang Ular Dunia)** muncul megah dari balik kabut danau!
-   - *Dampak ke Dunia & Gameplay:* Pergerakan tubuh raksasa Jörmungandr **menyurutkan permukaan air Danau Sembilan**, menyingkap jembatan batu kuno yang tadinya tenggelam beserta **Batu Rune Vektor ke-3** yang dijaga *Sea Draugr*, lalu Jörmungandr mengembalikan *Leviathan Axe* dengan berkah **"Eitr Imbued"** (*upgrade* permanen `weapon_upgraded = true`: memperbesar *damage* & menambahkan efek korosi hijau-sian pada kapak `Q`).
-   - *Dekorasi & Elemen Hidup:* Air danau gelap dengan bayangan siluet tubuh ular raksasa bergerak perlahan di bawah air sebelum dipanggil, sprite kepala & sisik raksasa Jörmungandr bermata emas bercahaya yang bernapas pelan di tepi dermaga setelah bangkit, menara emas Kuil Tyr, dermaga kayu tua, dan riak gelombang air di shader WebGL2.
-3. **Stage 3 (Kolom `32..=47`) - Jurang Bifrost:**
-   - *Mekanik & Objektif:* **Batu Rune Vektor ke-4**, pertempuran melawan *Wisp/Frost Troll* penembak proyektil (latihan pantulan kubah matriks `E`), dan **Altar Bifrost** (penyelarasan tuas sinar kombinasi linear $c_1\mathbf{a} + c_2\mathbf{b} = \mathbf{t}$ untuk membentangkan jembatan menuju Valhalla).
-   - *Dekorasi & Elemen Hidup:* Jurang kosmik berbintang (*starfield*) dengan batu melayang di kedalaman, lingkaran pahatan Rune emas di lantai altar, kristal reseptor berdenyut, dan jembatan cahaya pelangi-sian Bifrost yang menyala hidup saat terbuka.
-4. **Stage 4 (Kolom `48..=63`) - Arena Pelataran Valhalla:**
-   - *Mekanik & Objektif:* Prasasti Mimir dan pertarungan puncak *real-time* melawan **Valkyrie Queen** (siklus Markov + penghancuran perisai *Eigen Aegis* lewat *live Eigenvector Lock-on* `R`).
-   - *Dekorasi & Elemen Hidup:* Dinding benteng berukir Yggdrasil, lantai batu melingkar dengan segel Rune raksasa, patung prajurit Einherjar di gerbang, **6 tungku api (*braziers*)** keliling arena yang memancarkan cahaya hangat di WebGL2 (berubah warna saat fase *Eigen Aegis*), serta pilar batu yang retak terkena *Wall-Slam* atau *shockwave* `R`.
+### Mekanik Interaksi Lingkungan Khas God of War (Lintas Stage)
+- **Tancap Kapak di Roda Gigi (*Gear Pinning - `Q`*):** Melempar kapak ke roda gigi menahan gerbang besi tetap terbuka; selama kapak menancap, Kratos bertarung dengan *Guardian Shield Bash* & *Blades of Chaos* `W` hingga menekan `Q` kembali untuk memanggil kapak.
+- **Semak Duri *Hel-Bramble* (`W`) & Kolam Beku (`Q`):** Rintangan semak es biru harus dibakar dengan kerucut api `W`, sedangkan kolam air dibekukan dengan kapak `Q`.
+- **Peti *Nornir* (Segel Lonceng Rune Berwaktu):** Memukul 3 lonceng kristal Rune dengan lemparan `Q` dalam batas waktu membuka Peti Nornir berisi peningkatan **+25 Max HP (*Idunn Apple*)**.
+
+### Progresi & Boss Penjaga di Keempat Stage
+1. **Stage 1 (Kolom `0..=59`) - Lembah Es Helheim:**
+   - *Sub-Area & Aksi:* Hutan Pinus Beku -> Danau Es & Patroli FOV Draugr (cabang *Hel-Bramble* menuju Peti Nornir & **Batu Rune 1**) -> Ngarai Badai Angin -> Arena Boss.
+   - *Boss Stage 1 - **Mattugr Helson (Frost Troll)**:* Kebal serangan depan biasa (`70%` reduksi); saat menyeruduk (*charge*), Kratos harus menghindar/membantingnya ke tebing hingga terkena **Wall-Slam Stun** (`wall_slam_speed`) untuk merebut **Batu Rune 2** & membuka gerbang ke Danau Sembilan.
+2. **Stage 2 (Kolom `60..=119`) - Danau Sembilan: Pertemuan Jörmungandr (*Lake of Nine*):**
+   - *Sub-Area & Aksi:* Dermaga Kayu & Teka-Teki Roda Gigi Tancap Kapak -> Panggung Tanduk Gjallarhorn (kalibrasi matriks/SPL $2\times 2$ Starter 4 -> **kepala raksasa Jörmungandr bangkit, air danau surut, & kapak mendapat berkah *Eitr Imbued***) -> Dasar Danau Kering & Peti Nornir -> Arena Boss Kuil Tenggelam.
+   - *Boss Stage 2 - **Frost Ancient (Golem Batu Kuno)**:* Kulit batu tebal (`85%` reduksi); hanya rentan saat membuka inti kristal dada untuk menembakkan plasma es yang wajib **dipantulkan balik oleh Kubah Matriks `E` ($A\mathbf{v}$)** hingga *Overload Stun*, menjatuhkan **Batu Rune 3**.
+3. **Stage 3 (Kolom `120..=179`) - Jurang Bifrost:**
+   - *Sub-Area & Aksi:* Serambi Reruntuhan Kuil & Roda Gigi Gerbang -> Pertarungan Tepi Jurang melawan *Wisp* & *Shadow Draugr* (bisa didorong jatuh ke jurang dengan *Shield Bash*) -> Arena Boss Tebing -> Altar Sinar Bifrost ($c_1\mathbf{a} + c_2\mathbf{b} = \mathbf{t}$) & Jembatan Kosmik Panjang.
+   - *Boss Stage 3 - **Svartáljofurr (Dark Elf Lord)**:* Lincah menerjang di tepi jurang sambil memanggil *Wisp*; ditaklukkan lewat kombo **Kapak `Q` menembus Kubah `E`** (*A·v Boost + Frost Slow*) & sapuan `W`, menjatuhkan **Batu Rune 4**.
+4. **Stage 4 (Kolom `180..=239`) - Arena Pelataran Valhalla:**
+   - *Sub-Area & Aksi:* Tangga Gerbang Patung Einherjar & Prasasti Mimir -> Arena Agung Segel Yggdrasil dengan 6 tungku api keliling.
+   - *Final Boss Stage 4 - **Valkyrie Queen Sigrun**:* Siklus *stance* stokastik Rantai Markov + fase `50% HP` perisai kebal **Eigen Aegis** yang dipecahkan lewat *live Eigenvector Lock-on* **Ultimate `R`**.
 
 ---
 
